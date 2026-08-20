@@ -1,0 +1,255 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   APEXLAB DESIGN SYSTEM
+   --------------------------------------------------------------------------
+   Dark-first. The product is used in a dim room next to a screen showing a
+   racing game, so the interface recedes and the data is the only thing that
+   glows.
+
+   Structure:
+     • surfaces   graphite ramp, near-black → elevated panel
+     • ink        text ramp
+     • amber      the single brand accent, one ramp with named steps
+     • data       chart palette — validated for CVD in both modes, see below
+     • signal     status colours, reserved and never used as a series colour
+
+   The chart palette was validated with the six-check colour validator against
+   both surfaces:
+     dark  #C48417 #5B93E8 #22A96F #B36FDB  on #0E1014  — all checks pass
+     light #9A6710 #356FC4 #0F7C4E #8B45B5  on #FFFFFF  — all checks pass
+   Do not substitute a colour here without re-running that validation. Series
+   colours are assigned in fixed order and are never cycled; a fifth lap in a
+   comparison is folded into "others" rather than given a generated hue.
+   ========================================================================== */
+
+@theme {
+  /* ---------------------------------------------------------- surfaces -- */
+  --color-graphite-950: #060709;
+  --color-graphite-900: #0a0c0f;
+  --color-graphite-850: #0e1014;
+  --color-graphite-800: #12151a;
+  --color-graphite-750: #171b21;
+  --color-graphite-700: #1d222a;
+  --color-graphite-600: #262c36;
+  --color-graphite-500: #333a46;
+
+  /* --------------------------------------------------------------- ink -- */
+  --color-ink-50: #f4f6f8;
+  --color-ink-200: #d3d8df;
+  --color-ink-400: #9aa3ae;
+  --color-ink-500: #77808c;
+  --color-ink-600: #5a626d;
+
+  /* ------------------------------------------------------------- amber -- */
+  --color-amber-200: #f9e3ae;
+  --color-amber-300: #f5cf7a;
+  --color-amber-400: #efb94e;
+  --color-amber-500: #e9a227; /* brand accent */
+  --color-amber-600: #c48417; /* chart series 1, dark mode */
+  --color-amber-700: #9a6710; /* chart series 1, light mode */
+  --color-amber-900: #4a3208;
+
+  /* -------------------------------------------------- data (validated) -- */
+  --color-data-1: #c48417;
+  --color-data-2: #5b93e8;
+  --color-data-3: #22a96f;
+  --color-data-4: #b36fdb;
+
+  /* Diverging pair for time delta. Warm = losing time, cool = gaining. */
+  --color-delta-loss: #e0526b;
+  --color-delta-gain: #21b5a6;
+  --color-delta-neutral: #5a626d;
+
+  /* ------------------------------------------------------------ signal -- */
+  --color-signal-good: #2fa971;
+  --color-signal-warn: #d99118;
+  --color-signal-serious: #dd6b20;
+  --color-signal-critical: #d94a5e;
+  --color-signal-live: #2fd18c;
+
+  /* --------------------------------------------------------- typography -- */
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", monospace;
+
+  /* ------------------------------------------------------------ motion -- */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+@layer base {
+  :root {
+    --surface-base: var(--color-graphite-950);
+    --surface-panel: var(--color-graphite-850);
+    --surface-raised: var(--color-graphite-800);
+    --surface-hover: var(--color-graphite-750);
+    --hairline: color-mix(in oklab, var(--color-ink-50) 8%, transparent);
+    --hairline-strong: color-mix(in oklab, var(--color-ink-50) 14%, transparent);
+    --focus-ring: var(--color-amber-500);
+
+    color-scheme: dark;
+  }
+
+  * {
+    border-color: var(--hairline);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: var(--surface-base);
+    color: var(--color-ink-200);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Every number in this product is compared against another number, so all
+     numerals are tabular by default. Misaligned lap times are unreadable. */
+  .tnum,
+  table,
+  time {
+    font-variant-numeric: tabular-nums;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--color-amber-500) 35%, transparent);
+    color: var(--color-ink-50);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-graphite-600);
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-graphite-500);
+    background-clip: content-box;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Section eyebrow: small, spaced, technical. Used above every heading. */
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-ink-500);
+  }
+
+  /* The hairline grid that runs behind hero sections — a telemetry plot's
+     graticule, used as a background motif rather than decoration for its own
+     sake. */
+  .graticule {
+    background-image:
+      linear-gradient(to right, var(--hairline) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--hairline) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+  }
+
+  .panel {
+    background: var(--surface-panel);
+    border: 1px solid var(--hairline);
+    border-radius: 0.75rem;
+  }
+
+  /* A single soft amber bloom, used at most once per screen. */
+  .bloom::before {
+    content: "";
+    position: absolute;
+    inset: -40% 10% auto 10%;
+    height: 60%;
+    background: radial-gradient(
+      ellipse at center,
+      color-mix(in oklab, var(--color-amber-500) 18%, transparent),
+      transparent 70%
+    );
+    filter: blur(60px);
+    pointer-events: none;
+    z-index: 0;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .text-pretty {
+    text-wrap: pretty;
+  }
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* --------------------------------------------------------------- motion -- */
+@keyframes apx-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+@keyframes apx-sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+@keyframes apx-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-live-dot {
+  animation: apx-pulse 1.6s var(--ease-in-out-quart) infinite;
+}
+.animate-rise {
+  animation: apx-rise 0.5s var(--ease-out-expo) both;
+}
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-graphite-800);
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklab, var(--color-ink-50) 5%, transparent),
+    transparent
+  );
+  animation: apx-sweep 1.4s linear infinite;
+}
