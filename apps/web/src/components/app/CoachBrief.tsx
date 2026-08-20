@@ -45,14 +45,15 @@ const CATEGORY_TONE: Record<string, string> = {
 
 export function CoachBrief({
   brief,
-  lapHref,
+  lapHrefBase,
   compact = false,
 }: {
   brief: CoachBriefViewModel;
-  /** Builds a link to a lap, so findings can point at the evidence. */
-  lapHref?: (lapId: string) => string;
+  /** Base path a lap id is appended to, so findings can link to the evidence. */
+  lapHrefBase?: string;
   compact?: boolean;
 }) {
+  const lapHref = lapHrefBase ? (lapId: string) => `${lapHrefBase}/${lapId}` : undefined;
   if (brief.insufficientData) {
     return (
       <Panel>

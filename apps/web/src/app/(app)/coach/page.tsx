@@ -114,7 +114,7 @@ export default async function CoachPage({
       </Panel>
 
       {brief ? (
-        <CoachBrief brief={brief} lapHref={(lapId) => `/laps/${lapId}`} />
+        <CoachBrief brief={brief} lapHrefBase="/laps" />
       ) : (
         <Panel>
           <EmptyState

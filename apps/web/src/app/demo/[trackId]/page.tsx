@@ -114,7 +114,7 @@ export default async function DemoSessionPage({
 
         {brief ? (
           <div className="mt-6">
-            <CoachBrief brief={brief} lapHref={(lapId) => `/demo/lap/${lapId}`} />
+            <CoachBrief brief={brief} lapHrefBase="/demo/lap" />
           </div>
         ) : null}
 

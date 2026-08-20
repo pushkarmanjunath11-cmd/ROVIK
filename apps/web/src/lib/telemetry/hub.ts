@@ -1,5 +1,3 @@
-import "server-only";
-
 /**
  * Telemetry hub — the one stateful component in the platform.
  *
