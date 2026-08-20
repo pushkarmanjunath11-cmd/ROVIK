@@ -930,6 +930,165 @@ export async function planCatalogue(): Promise<PlanCatalogueEntry[] | null> {
   }));
 }
 
+/** A single price by its Stripe id — checkout needs to know which plan it belongs to. */
+export function planPriceById(
+  priceId: string,
+): Promise<{ id: string; plan_id: string; active: boolean } | null> {
+  return one(`SELECT id, plan_id, active FROM plan_prices WHERE id = $1`, [priceId]);
+}
+
+/* ------------------------------------------------------------------ billing -- */
+
+export interface CustomerRow {
+  user_id: string;
+  stripe_customer_id: string | null;
+  billing_email: string | null;
+}
+
+export function customerForUser(userId: string): Promise<CustomerRow | null> {
+  return one<CustomerRow>(`SELECT * FROM customers WHERE user_id = $1`, [userId]);
+}
+
+export function userIdForStripeCustomer(stripeCustomerId: string): Promise<{ user_id: string } | null> {
+  return one(`SELECT user_id FROM customers WHERE stripe_customer_id = $1`, [stripeCustomerId]);
+}
+
+/** Idempotent: a user gets exactly one customers row, created on first checkout. */
+export async function linkStripeCustomer(input: {
+  userId: string;
+  stripeCustomerId: string;
+  billingEmail: string | null;
+}): Promise<void> {
+  await sql(
+    `INSERT INTO customers (user_id, stripe_customer_id, billing_email)
+     VALUES ($1,$2,$3)
+     ON CONFLICT (user_id) DO UPDATE SET
+       stripe_customer_id = EXCLUDED.stripe_customer_id,
+       billing_email = EXCLUDED.billing_email`,
+    [input.userId, input.stripeCustomerId, input.billingEmail],
+  );
+}
+
+export interface SubscriptionRow {
+  id: string;
+  user_id: string;
+  plan_id: string;
+  price_id: string | null;
+  status: string;
+  current_period_start: Date | null;
+  current_period_end: Date | null;
+  cancel_at_period_end: boolean;
+  canceled_at: Date | null;
+  trial_end: Date | null;
+}
+
+export function activeSubscriptionForUser(userId: string): Promise<SubscriptionRow | null> {
+  return one<SubscriptionRow>(
+    `SELECT * FROM subscriptions
+     WHERE user_id = $1 AND status IN ('trialing','active','past_due')
+     ORDER BY created_at DESC LIMIT 1`,
+    [userId],
+  );
+}
+
+/** Upserted from the subscription webhooks — Stripe's subscription id is the primary key. */
+export async function upsertSubscription(input: {
+  id: string;
+  userId: string;
+  planId: string;
+  priceId: string | null;
+  status: string;
+  currentPeriodStart: Date | null;
+  currentPeriodEnd: Date | null;
+  cancelAtPeriodEnd: boolean;
+  canceledAt: Date | null;
+  trialEnd: Date | null;
+}): Promise<void> {
+  await sql(
+    `INSERT INTO subscriptions
+       (id, user_id, plan_id, price_id, status, current_period_start, current_period_end,
+        cancel_at_period_end, canceled_at, trial_end, updated_at)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10, now())
+     ON CONFLICT (id) DO UPDATE SET
+       plan_id = EXCLUDED.plan_id,
+       price_id = EXCLUDED.price_id,
+       status = EXCLUDED.status,
+       current_period_start = EXCLUDED.current_period_start,
+       current_period_end = EXCLUDED.current_period_end,
+       cancel_at_period_end = EXCLUDED.cancel_at_period_end,
+       canceled_at = EXCLUDED.canceled_at,
+       trial_end = EXCLUDED.trial_end,
+       updated_at = now()`,
+    [
+      input.id, input.userId, input.planId, input.priceId, input.status,
+      input.currentPeriodStart, input.currentPeriodEnd, input.cancelAtPeriodEnd,
+      input.canceledAt, input.trialEnd,
+    ],
+  );
+}
+
+export async function recordPayment(input: {
+  id: string;
+  userId: string;
+  subscriptionId: string | null;
+  amount: number;
+  currency: string;
+  status: string;
+  hostedInvoiceUrl: string | null;
+  failureReason: string | null;
+  paidAt: Date | null;
+}): Promise<void> {
+  await sql(
+    `INSERT INTO payments
+       (id, user_id, subscription_id, amount, currency, status, hosted_invoice_url,
+        failure_reason, paid_at)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+     ON CONFLICT (id) DO UPDATE SET
+       status = EXCLUDED.status,
+       hosted_invoice_url = EXCLUDED.hosted_invoice_url,
+       failure_reason = EXCLUDED.failure_reason,
+       paid_at = EXCLUDED.paid_at`,
+    [
+      input.id, input.userId, input.subscriptionId, input.amount, input.currency,
+      input.status, input.hostedInvoiceUrl, input.failureReason, input.paidAt,
+    ],
+  );
+}
+
+/**
+ * Webhook idempotency gate. Returns true (and records the event) the first time an event
+ * id is seen; false on every replay, so the caller can skip reprocessing without erroring —
+ * Stripe retries on anything but a 2xx, so a duplicate must be a cheap no-op, not a failure.
+ */
+export async function claimStripeEvent(input: {
+  id: string;
+  type: string;
+  payload: unknown;
+}): Promise<boolean> {
+  const row = await one<{ id: string }>(
+    `INSERT INTO stripe_events (id, type, payload) VALUES ($1,$2,$3)
+     ON CONFLICT (id) DO NOTHING
+     RETURNING id`,
+    [input.id, input.type, JSON.stringify(input.payload)],
+  );
+  return row !== null;
+}
+
+export async function createNotification(input: {
+  userId: string;
+  kind: string;
+  title: string;
+  body: string | null;
+  link: string | null;
+  meta?: unknown;
+}): Promise<void> {
+  await sql(
+    `INSERT INTO notifications (user_id, kind, title, body, link, meta)
+     VALUES ($1,$2,$3,$4,$5,$6)`,
+    [input.userId, input.kind, input.title, input.body, input.link, JSON.stringify(input.meta ?? {})],
+  );
+}
+
 /* ----------------------------------------------------------------- admin -- */
 
 export interface AdminOverview {
