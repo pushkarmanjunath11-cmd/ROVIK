@@ -1,4 +1,4 @@
-# APEXLAB — context for Claude Code
+﻿# APEXLAB — context for Claude Code
 
 Read this before doing anything. It is the handoff from the session that built the project.
 
@@ -39,12 +39,15 @@ Violating these is worse than leaving a feature unbuilt.
 ```
 apps/web/              Next.js 15 app — UI, REST API, WS server, analysis, billing
   server.ts            Custom Node server: Next handler + /ws/telemetry upgrade
-apps/bridge/           EMPTY. The local UDP→WSS companion app. Not built yet.
+apps/bridge/           Local UDP→WSS companion CLI. Built — see `pnpm bridge`.
 packages/telemetry-core/  Game-agnostic types, codec, resamplers, ANALYSIS ENGINE. Zero deps.
 packages/telemetry-f1/    F1 23/24/25 UDP packet parser + writer + adapter
 packages/sim/             Physics-based lap simulator + Demo Mode data
 packages/db/              Schema, migrations, seed, typed query layer
 docs/ARCHITECTURE.md      Read this.
+docs/SETUP.md             Local dev setup.
+docs/DEPLOYMENT.md        Docker, env vars, migrations, Stripe webhooks, prod checklist.
+NOTES.md                  Session-by-session log — what changed, why, and known gaps.
 ```
 
 `packages/telemetry-core` must stay dependency-free — it is consumed by the server, the
@@ -55,18 +58,21 @@ browser bundle, the bridge and (later) React Native.
 ```bash
 pnpm install
 pnpm dev                 # boots apps/web/server.ts (Next + WebSocket) on :3000
-pnpm test                # vitest, currently 51 passing
+pnpm test                # vitest, currently 100 passing
 pnpm sim --track zandvoort --laps 5   # emits real F1-format UDP, no game needed
+pnpm bridge --pair <CODE>             # forwards it to a paired account
 ```
 
 No database is required to run: without `DATABASE_URL` the app boots into Demo Mode and
 `/setup` explains what is missing. With Postgres:
 
 ```bash
-docker compose up -d db   # compose file NOT WRITTEN YET
-cp .env.example .env      # NOT WRITTEN YET
+cp .env.example .env
+docker compose up -d db
 pnpm db:migrate && pnpm db:seed
 ```
+
+Full detail on both paths: `docs/SETUP.md`. Docker/production: `docs/DEPLOYMENT.md`.
 
 ## Build status
 
@@ -74,52 +80,26 @@ pnpm db:migrate && pnpm db:seed
 |---|---|---|
 | 1 | Architecture, schema (7 migrations), design system, monorepo | done |
 | 2 | Landing page, auth, dashboard, lap storage | done |
-| 3 | UDP parser, hub, WS server, pairing, ingest API, devices UI | done except `apps/bridge` |
-| 4 | Live session UI | **not started** (`/live` route missing) |
+| 3 | UDP parser, hub, WS server, pairing, ingest API, devices UI, bridge | done |
+| 4 | Live session UI | done |
 | 5 | Lap analysis, canvas telemetry viewer, track map | done |
-| 6 | Comparison, ideal lap, driver score | engine done; `/compare` route missing |
-| 7 | **AI race engineer / AI Coach** | **~85% — IN PROGRESS, see below** |
-| 8 | Setup engine | analyser done (`analysis/setup.ts`), no UI |
-| 9 | Mobile app | not started |
-| 10 | Subscriptions | schema + entitlements + gates; Stripe handlers not written |
-| 11 | Leaderboards, leagues, social | schema + query layer; routes missing |
-| 12 | Admin, Docker, CI, docs | admin view in SQL only; no Dockerfile/CI |
+| 6 | Comparison, ideal lap, driver score | done |
+| 7 | AI race engineer / AI Coach | done |
+| 8 | Setup engine | done |
+| 9 | Mobile app | not started — explicitly out of scope, see NOTES.md |
+| 10 | Subscriptions | done — checkout, portal, webhooks; not exercised against a real Stripe account (no API keys in the dev environment) |
+| 11 | Leaderboards, leagues, social | leaderboards done; leagues done except standings, which are permanently empty until a race/round classification engine exists (see NOTES.md) |
+| 12 | Admin, Docker, CI, docs | done |
 
-## RESUME HERE — Step 7 is unfinished
+Every phase above except 9 is implemented, reachable from the nav, covered by the full
+test suite, and was verified live (redirects cleanly with no server exception in this
+Postgres-less dev environment; see NOTES.md for exactly what "verified" means per phase —
+it is not uniform, and the notes say so honestly rather than implying more than was
+actually exercised).
 
-Everything below exists and is written, but **has never been executed**. The session ended
-before verification.
-
-Written but unverified:
-- `packages/telemetry-core/src/analysis/coach.ts` — session-level coaching engine
-- `packages/telemetry-core/src/analysis/coach.fixture.ts` — deterministic test laps
-- `packages/telemetry-core/src/analysis/coach.test.ts` — ~15 tests, never run
-- `apps/web/src/lib/ai/grounding.ts` — the no-hallucinated-numbers guard (untested)
-- `apps/web/src/lib/ai/phrasing.ts` — optional LLM rephrasing, off by default
-- `apps/web/src/lib/ai/coach.ts` — service: load laps, analyse, cache to `ai_analysis`
-- `apps/web/src/app/api/v1/ai/analyze-lap/route.ts`, `.../analyze-session/route.ts`
-- `apps/web/src/components/app/CoachBrief.tsx` — `CoachBrief` + `CoachCard`
-- `apps/web/src/app/(app)/coach/page.tsx`
-- `apps/web/src/app/(app)/laps/page.tsx`, `apps/web/src/app/(app)/laps/[id]/page.tsx`
-- Dashboard + nav + Demo Mode wiring
-
-**Do these in order:**
-
-1. `npx vitest run packages/telemetry-core/src/analysis/coach.test.ts`
-   Expect failures. The fixture in `coach.fixture.ts` builds two laps with a deliberate
-   performance gap; the tests assume that gap produces segment deltas the engineer
-   recognises. Tune the fixture (`skill`, `brakeMarginM`, `throttleDelayM`), **not** the
-   assertions — the assertions describe the behaviour the product promises.
-2. `npx vitest run` — confirm the existing 51 tests still pass.
-3. Write `apps/web/src/lib/ai/grounding.test.ts`. Cover: a rephrasing that quotes a number
-   absent from the evidence is rejected; rounding within tolerance is accepted; a forbidden
-   claim (slip angle, weather, other drivers) is rejected; empty and over-long responses
-   fall back.
-4. `cd apps/web && npx next build` — roughly ten new files have never been typechecked.
-   `noUncheckedIndexedAccess` is on, so expect index-access and narrowing errors.
-5. Visually check `/demo/zandvoort` — the coach brief renders there without a database,
-   which is the fastest way to see the engineer working.
-6. Only then move to Step 8.
+For what changed, why, and the full list of known gaps: **read `NOTES.md` first**, then
+this file. `NOTES.md` is the maintained, current source; treat anything below this line as
+historical unless `NOTES.md` says otherwise.
 
 ## Things a fresh session will get wrong
 
@@ -128,6 +108,14 @@ Written but unverified:
 - **`telemetryHub` is pinned to `globalThis` deliberately.** `server.ts` and Next's bundle
   are separate module registries; without the global pin they get two hubs and live
   telemetry never reaches the browser. Do not "clean this up".
+- **`import "server-only"` breaks anything run outside Next's bundler** — `tsx`, `vitest`,
+  a plain `node script.ts`. It is not a bug in the guard; Next's webpack config substitutes
+  it with a no-op and nothing else does. `apps/web/server.ts` hit this for real (the guard
+  was on a module it didn't need and was removed); `vitest.config.ts` hit it for real too
+  (the guard was legitimate there, so it's aliased to a no-op shim instead — see
+  `vitest.server-only-shim.ts`). If you add a new `"server-only"`-guarded module that also
+  needs to run outside Next's bundler, apply whichever fix actually fits: remove the guard
+  if it's genuinely unreachable from a client bundle, or alias/shim it if it's legitimate.
 - **`packages/telemetry-f1` parsers derive per-car stride from the datagram** rather than
   trusting a constant, and `parseLapData` refuses to parse on a layout mismatch. That is
   intentional: mis-parsed telemetry silently corrupts every downstream analysis.
@@ -137,13 +125,18 @@ Written but unverified:
   on `#0e1014`). Do not substitute one without re-validating.
 - Lap times from the simulator land within ~8% of real-world benchmarks. That is expected
   and documented, not a bug to chase.
+- **`next build`'s standalone trace-copy step fails with `EPERM` on Windows** without
+  Developer Mode enabled. The build itself (compile, typecheck, page generation) succeeds
+  before that step runs — treat those as the signal, not the trailing symlink error. See
+  `docs/SETUP.md`.
 
 ## Known gaps worth naming to the user
 
-- `apps/bridge` is an empty directory. Without it no real telemetry can be ingested — the
-  server side of ingestion is complete and tested-by-construction, but nothing feeds it
-  except `pnpm sim`.
-- No `Dockerfile`, no `docker-compose.yml`, no `.env.example`, no CI workflow, no README.
-- No Stripe webhook handlers.
-- `/live`, `/compare`, `/leaderboards`, `/leagues`, `/settings`, `/admin`, `/onboarding`
-  are linked from the nav but the routes do not exist yet — they will 404.
+The current, maintained list is in `NOTES.md` under "Known gaps, stated plainly rather
+than papered over" — it is kept next to the work that produced each gap and is more
+reliable than a summary duplicated here. As of the P12 pass: OAuth sign-in buttons exist
+but their callback routes don't (404 on click if a provider's client id is ever set);
+`/drivers/[username]` (public driver profile) doesn't exist despite being linked from
+AppShell; league standings are queried for real but permanently empty (no points/round
+engine); the Docker image ships full source rather than a pruned build; nothing in this
+environment was tested against a real Postgres or a real Stripe account.

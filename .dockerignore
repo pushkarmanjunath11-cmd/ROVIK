@@ -1,0 +1,16 @@
+**/node_modules
+**/.next
+**/dist
+**/out
+**/coverage
+**/*.tsbuildinfo
+.git
+.claude
+NOTES.md
+apps/bridge/**/*.test.ts
+apps/web/**/*.test.ts
+packages/**/*.test.ts
+.env
+.env.local
+.env*.local
+apps/bridge/.apexlab

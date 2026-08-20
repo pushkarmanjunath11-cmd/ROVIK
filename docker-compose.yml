@@ -1,0 +1,51 @@
+name: apexlab
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: apexlab
+      POSTGRES_PASSWORD: apexlab
+      POSTGRES_DB: apexlab
+    ports:
+      - "5432:5432"
+    volumes:
+      - apexlab_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U apexlab -d apexlab"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+      # UDP telemetry from the bridge lands on the app process's own HTTP/WS port over
+      # the ingest WebSocket, not a separate UDP port — nothing to publish here.
+    environment:
+      DATABASE_URL: postgres://apexlab:apexlab@db:5432/apexlab
+      SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET — generate with: openssl rand -base64 32}
+      HOST: 0.0.0.0
+      PORT: 3000
+      NODE_ENV: production
+      # Optional — subscriptions, OAuth and LLM rephrasing are all off until these are set.
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:-}
+      DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET:-}
+      APPLE_CLIENT_ID: ${APPLE_CLIENT_ID:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      APEXLAB_LLM_PHRASING: ${APEXLAB_LLM_PHRASING:-false}
+
+volumes:
+  apexlab_pg_data:

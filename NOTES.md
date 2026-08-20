@@ -29,22 +29,83 @@ and why" log.
   and the `/api/v1/devices/pair/claim` route are unit-covered indirectly via existing
   tests but not integration-tested against a real database in this session.
 
-## Session status (through P3b)
+## Session status — all roadmap phases through P12 complete
 
-Completed and verified live, per CLAUDE.md's roadmap:
+Every phase in CLAUDE.md's "RESUME HERE" roadmap except P9 (mobile, explicitly out of
+scope) is done, gated on: implemented for real and reachable from the nav, full test suite
+green, `next build` clean, verified live in-browser with no new console errors, committed.
+One commit per phase — see git log for the detail each carries.
 
-- **P7 — AI Race Engineer.** All tests passed on the existing fixture (no tuning needed).
-  Added `grounding.test.ts`. Fixed a real RSC bug (function prop crossing the server/client
+- **P7 — AI Race Engineer.** Tests passed on the existing fixture unchanged. Added
+  `grounding.test.ts`. Fixed a real RSC bug (function prop crossing the server/client
   boundary broke `next build`) and a real boot bug (`server-only` imported by the custom
-  `server.ts` entrypoint, which runs outside Next's bundler). Verified live: `/demo/zandvoort`
-  renders a focus, ranked findings with evidence, and a pace trend.
+  `server.ts` entrypoint, which runs outside Next's bundler).
 - **P3b — Bridge.** Built `apps/bridge` from nothing: UDP listener, adapter fingerprinting,
   pairing-code claim, wire-protocol frame/lap encoding, WSS client with reconnect and token
-  rotation, status CLI. Found and fixed two real bugs by actually running it against
-  `pnpm sim` (see the P3b commit message for detail) rather than trusting typecheck alone.
+  rotation, status CLI. Found and fixed two real bugs by running it against `pnpm sim`
+  rather than trusting typecheck alone — the simulator never sent a SESSION packet
+  (frameId arithmetic could never land on the check), and the bridge itself locked in
+  `gameId: "unknown"` forever by sending `session_start` before the descriptor resolved.
+- **P4 — Live session UI.** `/live` was already in the nav; the SSE endpoint already
+  existed. Built the EventSource client, a rolling speed/throttle/brake trace canvas, and a
+  live position marker on the circuit's geometry outline (the wire protocol carries no
+  world position, so this is not `TrackMap` reused — a smaller, purpose-built component).
+- **P6b — Compare.** The entire comparison UI already existed inside `LapAnalysis`, used
+  by `/laps/[id]` with an auto-picked reference. Built the Lap A / Lap B picker and the
+  page wiring; no new analysis code.
+- **P11 — Leaderboards and leagues.** Leaderboards: query layer existed, built the filter
+  UI. Leagues: schema existed with *no* query layer at all (unlike leaderboards) — added
+  create/join/list/standings queries plus the pages. Standings are queried for real and
+  render empty honestly, because nothing writes to `league_standings` yet (no race/round
+  classification engine) — see the gap list below.
+- **P8 — Setup engine UI.** Same shape as P11: `recommendSetup()` and its schema
+  (`setups`, `setup_recommendations`) existed with no query layer or UI. Built both. The
+  20-field form is generated from `PARAM_RANGES` rather than hand-listed, so it can't drift
+  from what the engine clamps to.
+- **P10 — Stripe billing.** Checkout, customer portal, and a signature-verified, idempotent
+  webhook handler for the exact event set ARCHITECTURE §9 names. This phase's webhook is
+  the one place in the whole pass with real automated test coverage of a security-critical
+  path (`route.test.ts`, driven through Stripe's own test-signing helper — nothing faked).
+  Surfaced and fixed a real gap in the test setup itself: `vitest.config.ts` had no `@/*`
+  alias and no way to run code that imports `server-only`; both fixed at the config level
+  rather than worked around per-file.
+- **P12 — Production readiness.** `Dockerfile` (documents *why* it ships full source, not
+  a pruned standalone build — a consequence of the custom `tsx`-run `server.ts`),
+  `docker-compose.yml` (app + Postgres), `.env.example`, `.github/workflows/ci.yml`,
+  `README.md`, `docs/SETUP.md`, `docs/DEPLOYMENT.md`. Built `/admin` (real query against
+  the existing `admin_overview` view, plus a recent-errors panel — added the one missing
+  read query, `recentErrors`), `/onboarding` (fixes a real 404: `signupAction` has
+  redirected new users there since before this session, into an empty directory), and
+  `/settings` (fixes a real dead link: AppShell's account dropdown pointed here already).
 
-Not started: P4 (live session UI), P6b (lap comparison UI), P11 (leaderboards/leagues UI),
-P8 (setup engine UI), P10 (Stripe), P12 (Docker/CI/docs/admin). All of the underlying
-engines/schema/query layers these would sit on already exist per ARCHITECTURE.md — the
-gap is UI + wiring, same shape as P7/P3b. Session paused here by explicit user instruction
-to conserve budget rather than push through the full remaining roadmap unattended.
+Final sweep: every route in the nav plus the auth/marketing/demo/admin/settings pages (22
+total) returns 200 through Demo Mode's honest `/setup` redirect — none 404s or 500s.
+
+## Known gaps, stated plainly rather than papered over
+
+- **No Postgres in this environment.** Docker is installed but its daemon was not running,
+  and starting it was judged out of scope for an unattended pass. Every DB-backed route was
+  therefore verified for *not crashing* (clean redirect through `getCurrentUser` →
+  `isDatabaseConfigured` → `/setup`, no server exception, no new console error) rather than
+  exercised with real data end to end. P3b's UDP/adapter/resolver path is the one place
+  genuinely proven against live traffic, because that specific path doesn't need a database.
+- **OAuth sign-in is UI-only.** `GOOGLE_CLIENT_ID` etc. flip a sign-up button from disabled
+  to enabled, but `/api/v1/auth/oauth/[provider]` does not exist — enabling a provider
+  today leads to a 404 on click. Pre-existing before this session; not addressed, since
+  building real Google/Discord/Apple OAuth (Auth.js integration, per ARCHITECTURE §2) is a
+  distinct feature from anything in the P7–P12 roadmap. Documented in `.env.example` and
+  `docs/DEPLOYMENT.md` so it isn't a surprise.
+- **`/drivers/[username]` (public driver profile) does not exist.** AppShell's account
+  dropdown links to it; that link predates this session. A new link to it was drafted for
+  the `/settings` page built in P12 and deliberately removed rather than adding a second
+  dead link — see the P12 commit.
+- **League standings are permanently empty.** The query is real and reads the real table;
+  nothing writes to `league_standings` because no race/round classification or points
+  engine exists (mega-prompt Phase 14/16 territory, not asked for by the P11 roadmap
+  entry). The UI says this outright rather than showing a fake table or a blanket
+  "Coming soon" over a working query.
+- **Docker image ships full monorepo source + devDependencies**, not a pruned production
+  build — see the comment at the top of `Dockerfile`. A consequence of `server.ts` running
+  via `tsx` rather than Next's own `next start`/standalone server, not solved here because
+  fixing it means changing how the custom WebSocket-owning entrypoint boots.
+- **P9 (mobile / Expo app) is out of scope**, per explicit instruction — not attempted.

@@ -1108,6 +1108,25 @@ export function adminOverview(): Promise<AdminOverview[] | null> {
   return tryQuery<AdminOverview>(`SELECT * FROM admin_overview`);
 }
 
+export interface ErrorEventRow {
+  id: number;
+  fingerprint: string;
+  level: string;
+  source: string;
+  message: string;
+  user_id: string | null;
+  device_id: string | null;
+  created_at: Date;
+}
+
+export function recentErrors(limit = 30): Promise<ErrorEventRow[] | null> {
+  return tryQuery<ErrorEventRow>(
+    `SELECT id, fingerprint, level, source, message, user_id, device_id, created_at
+     FROM error_events ORDER BY created_at DESC LIMIT $1`,
+    [limit],
+  );
+}
+
 export async function recordIngestMetrics(input: {
   deviceId: string;
   packets: number;
