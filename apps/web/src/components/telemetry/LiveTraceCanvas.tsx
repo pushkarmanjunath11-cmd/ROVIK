@@ -98,7 +98,6 @@ export function LiveTraceCanvas({
     return () => ro.disconnect();
   }, [redraw]);
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- `version` is the redraw trigger
   React.useEffect(() => {
     redraw();
   }, [redraw, version]);

@@ -63,7 +63,7 @@ export function HeroTelemetry() {
     if (!canvas || !wrap) return;
 
     let raf = 0;
-    let startedAt = performance.now();
+    const startedAt = performance.now();
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const draw = (now: number) => {

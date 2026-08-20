@@ -86,7 +86,7 @@ database; it does not touch user data. `pnpm db:reset` drops and recreates the s
 - [ ] Stripe webhook endpoint registered and `STRIPE_WEBHOOK_SECRET` set, if selling
       subscriptions
 - [ ] `.github/workflows/ci.yml` green on the commit being deployed (install, typecheck,
-      test, build)
+      lint, test, build)
 - [ ] `apps/bridge` distributed to drivers however you intend — `pnpm bridge` from a
       checkout, or `npx tsx apps/bridge/src/main.ts` pointed at your deployed `--server`
       (a packaged installer/binary is not built by this repo)

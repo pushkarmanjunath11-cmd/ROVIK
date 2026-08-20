@@ -14,7 +14,7 @@
     "typecheck": "pnpm -r typecheck",
     "test": "vitest run",
     "test:watch": "vitest",
-    "lint": "eslint .",
+    "lint": "pnpm --filter @apexlab/web lint",
     "db:migrate": "tsx packages/db/src/cli/migrate.ts",
     "db:seed": "tsx packages/db/src/cli/seed.ts",
     "db:reset": "tsx packages/db/src/cli/reset.ts",

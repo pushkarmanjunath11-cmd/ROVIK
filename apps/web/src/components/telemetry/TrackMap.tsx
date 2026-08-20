@@ -21,7 +21,6 @@ import * as React from "react";
 
 import { DELTA_GAIN, DELTA_LOSS } from "@/lib/telemetry/draw";
 import { TelemetryViewStore } from "@/lib/telemetry/viewStore";
-import { useViewSnapshot } from "./TelemetryStack";
 import { cn } from "@/lib/utils";
 
 export type MapMode = "speed" | "inputs" | "delta";

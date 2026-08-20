@@ -52,7 +52,7 @@ export function LiveSessionView({ sessionId }: { sessionId: string }) {
           why="The bridge disconnected, or the session was closed from the game side (session end, or the device went offline)."
           how={
             <p>
-              Check <a href="/settings/devices">Settings → Devices</a> for the device's
+              Check <a href="/settings/devices">Settings → Devices</a> for the device&apos;s
               connection state, or start a new session — this page will pick it up
               automatically once <a href="/dashboard">Dashboard</a> shows a live badge again.
             </p>
@@ -62,7 +62,7 @@ export function LiveSessionView({ sessionId }: { sessionId: string }) {
         <ErrorState
           what="No telemetry for a few seconds."
           why="The stream to your browser is still open, but no frames have arrived from the bridge recently — most often a pause, a menu screen, or the game briefly losing focus."
-          how={<p>This will resume on its own once frames start arriving again. If it does not, check the bridge's terminal for its own connection status.</p>}
+          how={<p>This will resume on its own once frames start arriving again. If it does not, check the bridge&apos;s terminal for its own connection status.</p>}
         />
       ) : null}
 

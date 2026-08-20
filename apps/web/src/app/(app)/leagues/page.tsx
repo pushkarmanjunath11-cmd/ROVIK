@@ -24,7 +24,7 @@ export default async function LeaguesPage() {
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-400">
           A private group with an invite code, a member list and a standings table. Round
           scheduling and automatic points from race results are not built yet — see each
-          league's Standings panel for what that means today.
+          league&apos;s Standings panel for what that means today.
         </p>
       </header>
 

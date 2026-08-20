@@ -456,7 +456,7 @@ function Pricing({
         />
 
         <div className="mt-12 grid gap-4 lg:grid-cols-3">
-          {fallback.map((plan, i) => {
+          {fallback.map((plan) => {
             const live = priced?.find((p) => p.id === plan.id);
             const price = live?.prices.find((p) => p.interval === "month");
             const featured = plan.id === "pro";

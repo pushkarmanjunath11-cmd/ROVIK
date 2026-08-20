@@ -23,7 +23,7 @@ export default async function OnboardingPage() {
       <div>
         <p className="eyebrow">Welcome</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink-50">
-          You're in, {name}.
+          You&apos;re in, {name}.
         </h1>
         <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-ink-400">
           APEXLAB works from telemetry your game sends it — nothing shows up until it has
@@ -51,7 +51,7 @@ export default async function OnboardingPage() {
             <Compass className="size-6 text-amber-400" />
             <h2 className="text-sm font-semibold text-ink-50">Look around first</h2>
             <p className="text-xs leading-relaxed text-ink-500">
-              A full session's worth of simulator-generated telemetry, clearly labelled and
+              A full session&apos;s worth of simulator-generated telemetry, clearly labelled and
               never mixed with real laps, so you can see the race engineer working before
               you connect anything.
             </p>

@@ -66,6 +66,7 @@ docs/                        Deeper documentation — start with ARCHITECTURE.md
 | `pnpm build` | Build packages then the web app |
 | `pnpm test` | Run the full test suite (vitest) |
 | `pnpm typecheck` | Typecheck every workspace package |
+| `pnpm lint` | ESLint over `apps/web` (the only workspace package with a lint config) |
 | `pnpm sim` | Emit real F1-format UDP telemetry with no game running |
 | `pnpm bridge` | Run the local telemetry bridge |
 | `pnpm db:migrate` / `db:seed` / `db:reset` | Database lifecycle |

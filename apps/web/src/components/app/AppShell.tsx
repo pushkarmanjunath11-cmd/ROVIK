@@ -251,8 +251,10 @@ function NavLink({
 
 function Avatar({ user }: { user: ShellUser }) {
   if (user.avatarUrl) {
-    // eslint-disable-next-line @next/next/no-img-element
     return (
+      // A driver-supplied avatar URL isn't a static local asset next/image can optimise
+      // for, and this is a small fixed-size thumbnail — not worth the extra config.
+      // eslint-disable-next-line @next/next/no-img-element
       <img
         src={user.avatarUrl}
         alt=""
