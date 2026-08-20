@@ -6,6 +6,7 @@
  * application builds SQL strings.
  */
 
+import { randomBytes } from "node:crypto";
 import { gunzipSync, gzipSync } from "node:zlib";
 
 import {
@@ -647,6 +648,180 @@ export function leaderboard(f: LeaderboardFilters): Promise<LeaderboardRow[] | n
      ORDER BY best.lap_time_ms
      LIMIT $${params.length}`,
     params,
+  );
+}
+
+/* --------------------------------------------------------------- leagues -- */
+
+export interface LeagueRow {
+  id: string;
+  owner_id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  invite_code: string;
+  game_id: string;
+  status: string;
+  is_public: boolean;
+  max_members: number;
+  points_system: Record<string, number>;
+  created_at: Date;
+  member_count?: number;
+  role?: string;
+}
+
+export interface LeagueMemberRow {
+  league_id: string;
+  user_id: string;
+  role: string;
+  car_number: number | null;
+  team_name: string | null;
+  joined_at: Date;
+  username: string;
+  display_name: string;
+}
+
+export interface LeagueStandingRow {
+  league_id: string;
+  user_id: string;
+  points: number;
+  wins: number;
+  podiums: number;
+  poles: number;
+  fastest_laps: number;
+  dnfs: number;
+  username: string;
+  display_name: string;
+}
+
+const LEAGUE_INVITE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+function generateInviteCode(): string {
+  const bytes = randomBytes(8);
+  let out = "";
+  for (const b of bytes) out += LEAGUE_INVITE_ALPHABET[b % LEAGUE_INVITE_ALPHABET.length];
+  return out;
+}
+
+/** Creates the league and seats its owner as the first member, atomically. */
+export async function createLeague(input: {
+  ownerId: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  gameId: string;
+  isPublic: boolean;
+}): Promise<LeagueRow> {
+  return transaction(async (c) => {
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const inviteCode = generateInviteCode();
+      try {
+        const { rows } = await c.query<LeagueRow>(
+          `INSERT INTO leagues (owner_id, name, slug, description, invite_code, game_id, is_public, status)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,'active')
+           RETURNING *`,
+          [input.ownerId, input.name, input.slug, input.description, inviteCode, input.gameId, input.isPublic],
+        );
+        const league = rows[0]!;
+        await c.query(
+          `INSERT INTO league_members (league_id, user_id, role) VALUES ($1,$2,'owner')`,
+          [league.id, input.ownerId],
+        );
+        return league;
+      } catch (err) {
+        // Unique violation on invite_code is the only retryable case; a slug collision is
+        // the caller's to handle (it is derived from a name the user chose).
+        const code = (err as { code?: string }).code;
+        if (code === "23505" && attempt < 4) continue;
+        throw err;
+      }
+    }
+    throw new Error("apexlab: could not allocate a unique invite code");
+  });
+}
+
+export function leagueBySlug(slug: string): Promise<LeagueRow | null> {
+  return one<LeagueRow>(`SELECT * FROM leagues WHERE slug = $1`, [slug]);
+}
+
+export function listUserLeagues(userId: string): Promise<LeagueRow[]> {
+  return sql<LeagueRow>(
+    `SELECT l.*, lm.role,
+       (SELECT count(*) FROM league_members WHERE league_id = l.id) AS member_count
+     FROM leagues l
+     JOIN league_members lm ON lm.league_id = l.id
+     WHERE lm.user_id = $1
+     ORDER BY l.created_at DESC`,
+    [userId],
+  );
+}
+
+export function isLeagueMember(leagueId: string, userId: string): Promise<boolean> {
+  return one(`SELECT 1 FROM league_members WHERE league_id = $1 AND user_id = $2`, [
+    leagueId,
+    userId,
+  ]).then((r) => r !== null);
+}
+
+/**
+ * Join a league by its invite code. Returns null for an unknown code, an already-full
+ * league, or when the caller is already a member (idempotent, not an error — clicking
+ * "join" twice should not be surprising).
+ */
+export async function joinLeagueByInviteCode(input: {
+  userId: string;
+  inviteCode: string;
+}): Promise<LeagueRow | null> {
+  return transaction(async (c) => {
+    const { rows } = await c.query<LeagueRow & { member_count: string }>(
+      `SELECT l.*, (SELECT count(*) FROM league_members WHERE league_id = l.id) AS member_count
+       FROM leagues l WHERE l.invite_code = $1`,
+      [input.inviteCode],
+    );
+    const league = rows[0];
+    if (!league) return null;
+
+    const already = await c.query(
+      `SELECT 1 FROM league_members WHERE league_id = $1 AND user_id = $2`,
+      [league.id, input.userId],
+    );
+    if (already.rows.length > 0) return league;
+
+    if (Number(league.member_count) >= league.max_members) return null;
+
+    await c.query(
+      `INSERT INTO league_members (league_id, user_id, role) VALUES ($1,$2,'member')`,
+      [league.id, input.userId],
+    );
+    return league;
+  });
+}
+
+export function listLeagueMembers(leagueId: string): Promise<LeagueMemberRow[]> {
+  return sql<LeagueMemberRow>(
+    `SELECT lm.*, p.username, p.display_name
+     FROM league_members lm
+     JOIN profiles p ON p.user_id = lm.user_id
+     WHERE lm.league_id = $1
+     ORDER BY lm.role = 'owner' DESC, lm.joined_at`,
+    [leagueId],
+  );
+}
+
+/**
+ * Standings are read directly from `league_standings`. Nothing in APEXLAB writes to that
+ * table yet — race-round classification and points calculation are not implemented — so
+ * this legitimately returns an empty array for every league today. That is surfaced
+ * honestly in the UI (see /leagues/[slug]) rather than backed by invented numbers.
+ */
+export function leagueStandings(leagueId: string): Promise<LeagueStandingRow[]> {
+  return sql<LeagueStandingRow>(
+    `SELECT ls.*, p.username, p.display_name
+     FROM league_standings ls
+     JOIN profiles p ON p.user_id = ls.user_id
+     WHERE ls.league_id = $1
+     ORDER BY ls.points DESC`,
+    [leagueId],
   );
 }
 
