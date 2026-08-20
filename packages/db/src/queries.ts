@@ -512,6 +512,46 @@ export function recentLaps(userId: string, limit = 12): Promise<LapRow[]> {
   );
 }
 
+export interface PublicBestLapRow {
+  lap_id: string;
+  track_id: string;
+  track_name: string | null;
+  lap_time_ms: number;
+  verified: boolean;
+  created_at: Date;
+}
+
+/** One row per circuit — that driver's best `visibility = 'public'` lap on it. */
+export function publicBestLaps(userId: string, limit = 30): Promise<PublicBestLapRow[]> {
+  return sql<PublicBestLapRow>(
+    `SELECT DISTINCT ON (l.track_id)
+       l.id AS lap_id, l.track_id, t.display_name AS track_name, l.lap_time_ms,
+       l.verified, l.created_at
+     FROM laps l LEFT JOIN tracks t ON t.id = l.track_id
+     WHERE l.user_id = $1 AND l.visibility = 'public' AND l.validity = 'valid'
+       AND l.lap_time_ms IS NOT NULL AND l.track_id IS NOT NULL
+     ORDER BY l.track_id, l.lap_time_ms ASC
+     LIMIT $2`,
+    [userId, limit],
+  );
+}
+
+export interface PublicProfileStats {
+  public_lap_count: string;
+  tracks_driven: string;
+  member_since: Date;
+}
+
+export function publicProfileStats(userId: string): Promise<PublicProfileStats | null> {
+  return one<PublicProfileStats>(
+    `SELECT
+       (SELECT count(*) FROM laps WHERE user_id = $1 AND visibility = 'public') AS public_lap_count,
+       (SELECT count(DISTINCT track_id) FROM laps WHERE user_id = $1 AND visibility = 'public') AS tracks_driven,
+       (SELECT created_at FROM users WHERE id = $1) AS member_since`,
+    [userId],
+  );
+}
+
 export function lapById(lapId: string, userId: string): Promise<LapRow | null> {
   return one<LapRow>(
     `SELECT l.*, t.display_name AS track_name

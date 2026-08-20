@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { getCurrentUser } from "@/lib/auth/session";
 import { isStripeConfigured, stripe } from "@/lib/billing/stripe";
+import { requestOrigin } from "@/lib/http";
 
 export const dynamic = "force-dynamic";
 
@@ -49,7 +50,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     );
   }
 
-  const origin = request.headers.get("origin") ?? new URL(request.url).origin;
+  const origin = requestOrigin(request);
 
   let customerId: string | undefined;
   const existing = await customerForUser(user.id).catch(() => null);

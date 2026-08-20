@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 
 import { getCurrentUser } from "@/lib/auth/session";
 import { isStripeConfigured, stripe } from "@/lib/billing/stripe";
+import { requestOrigin } from "@/lib/http";
 
 export const dynamic = "force-dynamic";
 
@@ -32,7 +33,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     );
   }
 
-  const origin = request.headers.get("origin") ?? new URL(request.url).origin;
+  const origin = requestOrigin(request);
   const session = await stripe().billingPortal.sessions.create({
     customer: customer.stripe_customer_id,
     return_url: `${origin}/settings/billing`,

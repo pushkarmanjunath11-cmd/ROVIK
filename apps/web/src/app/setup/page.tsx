@@ -54,10 +54,12 @@ export default async function SetupPage() {
     {
       name: "OAuth providers",
       ok:
-        !!process.env.GOOGLE_CLIENT_ID ||
-        !!process.env.DISCORD_CLIENT_ID ||
-        !!process.env.APPLE_CLIENT_ID,
-      detail: "Optional. Email and password sign-in works without any provider configured.",
+        (!!process.env.GOOGLE_CLIENT_ID && !!process.env.GOOGLE_CLIENT_SECRET) ||
+        (!!process.env.DISCORD_CLIENT_ID && !!process.env.DISCORD_CLIENT_SECRET),
+      detail:
+        "Optional. Google and Discord need both a client id and secret to enable. Apple " +
+        "is not implemented — its client secret is a self-minted JWT this deployment has " +
+        "no secure way to hold; email and password sign-in works either way.",
     },
   ];
 

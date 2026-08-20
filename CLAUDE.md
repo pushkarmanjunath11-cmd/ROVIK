@@ -129,14 +129,24 @@ historical unless `NOTES.md` says otherwise.
   Developer Mode enabled. The build itself (compile, typecheck, page generation) succeeds
   before that step runs — treat those as the signal, not the trailing symlink error. See
   `docs/SETUP.md`.
+- **Never build an absolute redirect/callback URL from `new URL(request.url).origin`.**
+  `server.ts` binds `HOST=0.0.0.0` by default (so does `docker-compose.yml`), and Next's
+  custom-server integration echoes that bind address into the request URL handlers see —
+  so that pattern produces `http://0.0.0.0:3000/...`, which no browser can open. Use
+  `requestOrigin(request)` from `lib/http.ts` instead (prefers `Origin`, then
+  `X-Forwarded-Host`/`Host` — what the client actually addressed). This shipped broken in
+  three routes before being caught by clicking through the flow in a browser; typecheck
+  and build both stay green on the bug, so a passing build is not evidence this is right.
 
 ## Known gaps worth naming to the user
 
-The current, maintained list is in `NOTES.md` under "Known gaps, stated plainly rather
-than papered over" — it is kept next to the work that produced each gap and is more
-reliable than a summary duplicated here. As of the P12 pass: OAuth sign-in buttons exist
-but their callback routes don't (404 on click if a provider's client id is ever set);
-`/drivers/[username]` (public driver profile) doesn't exist despite being linked from
-AppShell; league standings are queried for real but permanently empty (no points/round
-engine); the Docker image ships full source rather than a pruned build; nothing in this
-environment was tested against a real Postgres or a real Stripe account.
+The current, maintained list is in `NOTES.md` — it is kept next to the work that produced
+each gap and is more reliable than a summary duplicated here. Current state: OAuth
+sign-in works for real for Google and Discord (`lib/auth/oauth.ts`); Apple is deliberately
+not implemented (its client secret is a self-minted JWT this hand-rolled module has
+nowhere secure to hold) and its button always reports unconfigured, never a 404.
+`/drivers/[username]` (public driver profile) is built. League standings are queried for
+real but permanently empty (no points/round engine). The Docker image ships full source
+rather than a pruned build. Docker Desktop itself would not start in this dev environment
+(a stale socket file from an earlier crash — see NOTES.md), so nothing here was tested
+against a real Postgres or a real Stripe account.

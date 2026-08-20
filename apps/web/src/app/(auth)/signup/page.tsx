@@ -15,9 +15,21 @@ export const dynamic = "force-dynamic";
  */
 function providers(): OAuthProvider[] {
   return [
-    { id: "google", label: "Google", configured: !!process.env.GOOGLE_CLIENT_ID },
-    { id: "discord", label: "Discord", configured: !!process.env.DISCORD_CLIENT_ID },
-    { id: "apple", label: "Apple", configured: !!process.env.APPLE_CLIENT_ID },
+    {
+      id: "google",
+      label: "Google",
+      configured: !!process.env.GOOGLE_CLIENT_ID && !!process.env.GOOGLE_CLIENT_SECRET,
+    },
+    {
+      id: "discord",
+      label: "Discord",
+      configured: !!process.env.DISCORD_CLIENT_ID && !!process.env.DISCORD_CLIENT_SECRET,
+    },
+    // Always false: Apple's client "secret" is a JWT minted from a private key this
+    // hand-rolled OAuth module has no secure place to hold, so the callback route does not
+    // implement it — see lib/auth/oauth.ts. Setting APPLE_CLIENT_ID alone must not make
+    // this button look like it works.
+    { id: "apple", label: "Apple", configured: false },
   ];
 }
 

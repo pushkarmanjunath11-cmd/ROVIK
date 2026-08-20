@@ -4,6 +4,59 @@ Working log for the autonomous pass through the roadmap in CLAUDE.md. Entries ar
 phases complete or get parked. Not a substitute for CLAUDE.md — this is the "what happened
 and why" log.
 
+## Post-roadmap hardening pass
+
+After the P7–P12 roadmap completed, closed the remaining named gaps as far as they can
+honestly go in this environment.
+
+- **OAuth sign-in (Google, Discord) — implemented for real.** `lib/auth/oauth.ts`: hand-rolled
+  authorization-code flow (not Auth.js, despite ARCHITECTURE §2 naming it — the auth system
+  actually built is a custom opaque-token session store, and bolting on a second auth
+  library this late, untestable against a real provider here, was the worse risk). HttpOnly
+  state cookie for CSRF, PKCE for Google, an unverified-email claim treated as absent rather
+  than trusted. The CSRF/validation branching is pulled into a pure `validateCallback`
+  function specifically so it's unit-testable — `next/headers`'s `cookies()`/`headers()`
+  throw outside a real Next.js request scope, so nothing that touches them directly can be
+  driven from a route-handler test the way the P10 webhook test was. 21 tests in
+  `oauth.test.ts`, covering the actual CSRF defence (state mismatch, absent cookie, replay).
+  **Apple is deliberately not implemented** — its client secret is a JWT self-minted from a
+  private key, team id and key id, and this module has nowhere secure to hold that key.
+  Its sign-up button now always reports unconfigured regardless of `APPLE_CLIENT_ID`,
+  rather than looking enabled and 404ing on click.
+- **`/drivers/[username]` public profile — built.** Shows only what a driver marked
+  `visibility = 'public'`: best lap per circuit, public lap count, tracks driven. Added
+  `publicBestLaps`/`publicProfileStats` to the query layer. Deliberately does not attempt a
+  cross-track aggregate "driver rating" — `computeDriverScore` is single-track-scoped
+  (needs that track's segments and a reference lap time), and improvising a cross-track
+  aggregation ARCHITECTURE never designed would risk a plausible-looking but made-up number.
+- **A real, production-relevant bug found and fixed: `lib/http.ts`.** Three routes (OAuth
+  initiate/callback, Stripe checkout, Stripe portal) built their redirect URLs from
+  `new URL(request.url).origin`. `server.ts` binds `HOST=0.0.0.0` by default — so does
+  `docker-compose.yml` — and Next's custom-server integration echoes that bind address back
+  into the request URL it hands to route handlers, so every redirect pointed at
+  `http://0.0.0.0:3000/...`, which no browser can open (`ERR_ADDRESS_INVALID`). Not caught
+  by typecheck or build — only by actually clicking through the flow in a browser and
+  reading the failed network request. Fixed with a shared `requestOrigin()` helper that
+  prefers `Origin`, then `X-Forwarded-Host`/`Host` (what the client actually addressed),
+  and falls back to the request URL only as a last resort. 7 tests reproducing the exact
+  header shape that caused it. This means the P10 Stripe redirect URLs (`success_url`,
+  `cancel_url`, `return_url`) were broken the same way from the moment they were written —
+  worth knowing if anyone reads that commit's "verified" claims literally: typecheck/build/
+  no-server-exception was true, but the actual redirect target was wrong, and nothing in
+  that phase's verification would have caught it without a database to reach the code path
+  that constructs it. Caught here because OAuth's redirect fires on every single request,
+  configured or not, so it was reachable without a database.
+- **Docker Desktop attempted, found genuinely broken, not fixed.** Launched it to get real
+  Postgres for actual end-to-end testing instead of "redirects without crashing." It
+  crashed on startup with `starting services: initializing Inference manager: listening on
+  unix://<HOME>\AppData\Local\Docker\run\dockerInference: remove <HOME>\...: The filename,
+  directory name, or volume label syntax is incorrect` — a stale/corrupted socket file at
+  `%LOCALAPPDATA%\Docker\run\dockerInference` from an earlier crash, which the current
+  process can't remove itself. Deleting that one file would very likely fix it, but the
+  `rm` was blocked by the permission classifier and pushing past that block wasn't the
+  right call — flagged to the user instead of worked around. Every "not exercised against
+  a real database" caveat elsewhere in this file is downstream of this.
+
 ## Environment quirks
 
 - **`next build` EPERM on Windows.** `apps/web/next.config.ts` sets `output: "standalone"`

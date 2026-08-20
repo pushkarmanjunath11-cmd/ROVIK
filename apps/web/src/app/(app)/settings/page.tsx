@@ -1,4 +1,4 @@
-import { Cable, CreditCard } from "lucide-react";
+import { Cable, CreditCard, User } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import type * as React from "react";
@@ -39,6 +39,14 @@ export default async function SettingsPage() {
       <nav className="grid gap-3">
         <SettingsLink href="/settings/devices" icon={Cable} label="Devices" description="Pair and manage your telemetry bridges." />
         <SettingsLink href="/settings/billing" icon={CreditCard} label="Subscription" description="Plan, billing history and payment method." />
+        {user.profile?.username ? (
+          <SettingsLink
+            href={`/drivers/${user.profile.username}`}
+            icon={User}
+            label="Public profile"
+            description="What other drivers see — only your laps marked public appear there."
+          />
+        ) : null}
       </nav>
     </div>
   );
