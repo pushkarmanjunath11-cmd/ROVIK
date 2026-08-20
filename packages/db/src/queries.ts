@@ -1120,3 +1120,94 @@ export function sessionWithLaps(
     [sessionId, userId],
   );
 }
+
+/* -------------------------------------------------------------- setups -- */
+
+export interface SetupRow {
+  id: string;
+  user_id: string;
+  game_id: string;
+  track_id: string;
+  name: string;
+  session_kind: string;
+  weather: string;
+  values: Record<string, number>;
+  source: "user" | "telemetry" | "recommended";
+  created_at: Date;
+  updated_at: Date;
+}
+
+export async function saveSetup(input: {
+  userId: string;
+  gameId: string;
+  trackId: string;
+  name: string;
+  values: Record<string, number>;
+  source?: "user" | "recommended";
+}): Promise<string> {
+  const row = await one<{ id: string }>(
+    `INSERT INTO setups (user_id, game_id, track_id, name, values, source)
+     VALUES ($1,$2,$3,$4,$5,$6)
+     RETURNING id`,
+    [input.userId, input.gameId, input.trackId, input.name, JSON.stringify(input.values), input.source ?? "user"],
+  );
+  return row!.id;
+}
+
+/** A user's saved setups for one circuit, most recent first. */
+export function userSetupsForTrack(
+  userId: string,
+  gameId: string,
+  trackId: string,
+): Promise<SetupRow[]> {
+  return sql<SetupRow>(
+    `SELECT * FROM setups WHERE user_id = $1 AND game_id = $2 AND track_id = $3
+     ORDER BY created_at DESC`,
+    [userId, gameId, trackId],
+  );
+}
+
+export interface SetupRecommendationRow {
+  id: string;
+  user_id: string;
+  base_setup_id: string | null;
+  track_id: string;
+  inputs: Record<string, unknown>;
+  changes: unknown;
+  confidence: string;
+  insufficient_data: boolean;
+  created_at: Date;
+}
+
+export async function saveSetupRecommendation(input: {
+  userId: string;
+  baseSetupId: string | null;
+  trackId: string;
+  inputs: Record<string, unknown>;
+  changes: unknown;
+  confidence: number;
+  insufficientData: boolean;
+}): Promise<string> {
+  const row = await one<{ id: string }>(
+    `INSERT INTO setup_recommendations
+       (user_id, base_setup_id, track_id, inputs, changes, confidence, insufficient_data)
+     VALUES ($1,$2,$3,$4,$5,$6,$7)
+     RETURNING id`,
+    [
+      input.userId, input.baseSetupId, input.trackId, JSON.stringify(input.inputs),
+      JSON.stringify(input.changes), input.confidence, input.insufficientData,
+    ],
+  );
+  return row!.id;
+}
+
+export function latestSetupRecommendation(
+  userId: string,
+  trackId: string,
+): Promise<SetupRecommendationRow | null> {
+  return one<SetupRecommendationRow>(
+    `SELECT * FROM setup_recommendations WHERE user_id = $1 AND track_id = $2
+     ORDER BY created_at DESC LIMIT 1`,
+    [userId, trackId],
+  );
+}

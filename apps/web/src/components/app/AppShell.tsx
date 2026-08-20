@@ -20,6 +20,7 @@ import {
   Shield,
   Trophy,
   Users,
+  Wrench,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -60,6 +61,7 @@ const PRIMARY = [
   { href: "/live", label: "Live", icon: Activity },
   { href: "/leaderboards", label: "Leaderboards", icon: Trophy },
   { href: "/leagues", label: "Leagues", icon: Users },
+  { href: "/garage", label: "Garage", icon: Wrench },
 ];
 
 const MOBILE = [
