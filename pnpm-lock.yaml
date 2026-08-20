@@ -33,6 +33,31 @@ importers:
         specifier: ^2.1.8
         version: 2.1.9(@types/node@22.20.1)(lightningcss@1.32.0)
 
+  apps/bridge:
+    dependencies:
+      '@apexlab/telemetry-core':
+        specifier: workspace:*
+        version: link:../../packages/telemetry-core
+      '@apexlab/telemetry-f1':
+        specifier: workspace:*
+        version: link:../../packages/telemetry-f1
+      ws:
+        specifier: ^8.18.0
+        version: 8.21.3
+    devDependencies:
+      '@types/node':
+        specifier: ^22.10.2
+        version: 22.20.1
+      '@types/ws':
+        specifier: ^8.5.13
+        version: 8.18.1
+      tsx:
+        specifier: ^4.19.2
+        version: 4.23.12
+      typescript:
+        specifier: ^5.7.2
+        version: 5.9.3
+
   apps/web:
     dependencies:
       '@apexlab/db':

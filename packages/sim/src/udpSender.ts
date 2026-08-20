@@ -49,6 +49,9 @@ export class TelemetrySimulator {
   private timer: NodeJS.Timeout | null = null;
   private stopped = false;
   private frameId = 0;
+  /** Counts emitFrame calls, not datagrams — frameId advances 4-5x per tick, so it never
+   * lands on a clean multiple of 30 and a SESSION packet would otherwise never go out. */
+  private tick = 0;
 
   constructor(private readonly opts: SimOptions) {}
 
@@ -216,7 +219,8 @@ export class TelemetrySimulator {
     );
 
     // The session packet only needs to arrive occasionally.
-    if (this.frameId % 30 === 0) {
+    this.tick += 1;
+    if (this.tick === 1 || this.tick % 30 === 0) {
       this.send(
         writeSessionPacket(header(PACKET_ID.SESSION, sessionTimeSec), {
           weather: 0,
