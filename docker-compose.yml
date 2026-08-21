@@ -32,7 +32,7 @@ services:
       # the ingest WebSocket, not a separate UDP port — nothing to publish here.
     environment:
       DATABASE_URL: postgres://apexlab:apexlab@db:5432/apexlab
-      SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET — generate with: openssl rand -base64 32}
+      SESSION_SECRET: "${SESSION_SECRET:?set SESSION_SECRET, e.g. openssl rand -base64 32}"
       HOST: 0.0.0.0
       PORT: 3000
       NODE_ENV: production

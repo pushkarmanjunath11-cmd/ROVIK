@@ -208,7 +208,7 @@ export async function seed(): Promise<SeedResult> {
       await c.query(
         `INSERT INTO cars (id, display_name, class, year) VALUES ($1,$2,'f1',2025)
          ON CONFLICT (id) DO NOTHING`,
-        [`f1-team-${teamId}`, `Team ${teamId}`, 2025],
+        [`f1-team-${teamId}`, `Team ${teamId}`],
       );
       for (const g of GAMES) {
         await c.query(
