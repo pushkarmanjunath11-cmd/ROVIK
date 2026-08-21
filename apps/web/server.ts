@@ -177,6 +177,14 @@ async function onBridgeConnection(ws: WebSocket): Promise<void> {
             break;
           }
 
+          case "race_result":
+            await telemetryHub.completeRace({
+              deviceId: conn.auth.device_id,
+              result: msg.result as never,
+            });
+            send({ type: "ack", of: "race_result" });
+            break;
+
           case "session_end":
             await telemetryHub.endSession(conn.auth.device_id);
             send({ type: "ack", of: "session_end" });

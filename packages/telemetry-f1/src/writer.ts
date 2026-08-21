@@ -10,7 +10,7 @@
  */
 
 import { HEADER_SIZE, MAX_CARS, PACKET_ID, type PacketId } from "./spec";
-import { lapDataLayoutSize } from "./packets";
+import { finalClassificationEntrySize, lapDataLayoutSize } from "./packets";
 
 export interface WriteHeader {
   packetFormat: number;
@@ -63,6 +63,11 @@ class Writer {
   f32(v: number): this {
     this.view.setFloat32(this.off, v, true);
     this.off += 4;
+    return this;
+  }
+  f64(v: number): this {
+    this.view.setFloat64(this.off, v, true);
+    this.off += 8;
     return this;
   }
   /** Writes at most `width` bytes; the buffer is zero-filled, giving NUL termination. */
@@ -314,5 +319,40 @@ export function writeEventPacket(h: WriteHeader, code: string): Uint8Array {
   writeHeader(w, { ...h, packetId: PACKET_ID.EVENT });
   w.offset = HEADER_SIZE;
   w.str(code.padEnd(4, "\0"), 4);
+  return w.bytes;
+}
+
+export interface FinalClassificationCarInput {
+  position: number;
+  numLaps: number;
+  gridPosition: number;
+  points: number;
+  numPitStops: number;
+  resultStatus: number;
+  resultReason: number;
+  bestLapTimeMs: number;
+  totalRaceTimeSec: number;
+  penaltiesTimeSec: number;
+  numPenalties: number;
+}
+
+/** `cars[i]` is vehicle index `i`; a shorter array leaves the remaining slots zero-filled. */
+export function writeFinalClassificationPacket(
+  h: WriteHeader,
+  cars: readonly FinalClassificationCarInput[],
+): Uint8Array {
+  const entrySize = finalClassificationEntrySize(h.packetFormat);
+  const w = new Writer(HEADER_SIZE + 1 + MAX_CARS * entrySize);
+  writeHeader(w, { ...h, packetId: PACKET_ID.FINAL_CLASSIFICATION });
+  w.offset = HEADER_SIZE;
+  w.u8(cars.length);
+  for (let i = 0; i < cars.length; i++) {
+    const c = cars[i]!;
+    w.offset = HEADER_SIZE + 1 + i * entrySize;
+    w.u8(c.position).u8(c.numLaps).u8(c.gridPosition).u8(c.points).u8(c.numPitStops).u8(c.resultStatus);
+    if (h.packetFormat >= 2025) w.u8(c.resultReason);
+    w.u32(c.bestLapTimeMs).f64(c.totalRaceTimeSec).u8(c.penaltiesTimeSec).u8(c.numPenalties).u8(0);
+    w.zeros(8 + 8 + 8); // tyre stint arrays — not read by the parser
+  }
   return w.bytes;
 }

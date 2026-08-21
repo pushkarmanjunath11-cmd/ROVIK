@@ -15,9 +15,13 @@
  */
 
 import {
+  applyStandingDelta,
   closeSession as dbCloseSession,
   authenticateDeviceToken,
+  completeLeagueRound,
+  incompleteLeagueRoundsForTrack,
   insertLap,
+  insertRace,
   openSession,
   recordIngestMetrics,
   rotateDeviceToken,
@@ -25,6 +29,8 @@ import {
   type DeviceAuth,
 } from "@apexlab/db";
 import {
+  computeStandingDelta,
+  isDnfStatus,
   summariseLap,
   TRACKS_BY_ID,
   unpackFlags,
@@ -34,6 +40,7 @@ import {
   type LapCompletion,
   type LapTelemetry,
   type LiveFramePayload,
+  type RaceResultData,
   type WireChannel,
 } from "@apexlab/telemetry-core";
 import { createHash, randomBytes } from "node:crypto";
@@ -351,6 +358,50 @@ class Hub {
     }
 
     return { lapId, verified: verification.verified, failures: verification.failures };
+  }
+
+  /**
+   * Persist the driver's own end-of-race classification and, if this league's own
+   * points_system was already known, apply it against any of that driver's leagues that
+   * scheduled an incomplete round on this track — see
+   * `incompleteLeagueRoundsForTrack`'s docstring for exactly what "matches" means and
+   * what it does not attempt to guarantee.
+   */
+  async completeRace(input: { deviceId: string; result: RaceResultData }): Promise<void> {
+    const sessionId = this.byDevice.get(input.deviceId);
+    if (!sessionId) return;
+    const state = this.states.get(sessionId);
+    if (!state) return;
+
+    const dnf = isDnfStatus(input.result.resultStatus);
+    await insertRace({
+      sessionId,
+      userId: state.userId,
+      leagueId: null,
+      trackId: state.trackId,
+      lapsTotal: input.result.numLaps,
+      gridPosition: input.result.gridPosition,
+      finishPosition: input.result.position,
+      bestLapMs: input.result.bestLapTimeMs,
+      pitStops: input.result.numPitStops,
+      penaltiesMs: Math.round(input.result.penaltiesTimeSec * 1000),
+      dnf,
+    }).catch((err) => console.error("[apexlab] failed to store race result", err));
+
+    if (!state.trackId) return;
+    const rounds = await incompleteLeagueRoundsForTrack(
+      state.userId,
+      state.gameId,
+      state.trackId,
+    ).catch(() => []);
+
+    for (const round of rounds) {
+      const delta = computeStandingDelta(input.result, round.points_system);
+      await applyStandingDelta({ leagueId: round.league_id, userId: state.userId, ...delta }).catch(
+        (err) => console.error("[apexlab] failed to apply standing delta", err),
+      );
+      await completeLeagueRound(round.id).catch(() => {});
+    }
   }
 
   /* ---------------------------------------------------------- fan-out -- */

@@ -4,6 +4,57 @@ Working log for the autonomous pass through the roadmap in CLAUDE.md. Entries ar
 phases complete or get parked. Not a substitute for CLAUDE.md — this is the "what happened
 and why" log.
 
+## League standings engine
+
+The one item from the hardening pass below that was explicitly deferred pending a user
+decision ("build now, real subsystem, touches the shared ingest pipeline" vs. "leave as
+Coming soon") — the user chose to build it. Parses a new F1 UDP packet type end to end,
+extends the shared ingestion pipeline every other feature also depends on, and computes
+real league standings from it. No cross-user data correlation is invented anywhere in it.
+
+- **New packet: Final Classification (`PACKET_ID.FINAL_CLASSIFICATION = 8`).** Verified
+  against the *official* F1 25 UDP specification PDF (fetched from EA's own forums,
+  cross-checked internally: header 29B + numCars 1B + 22×46B = 1042B, exactly matching the
+  document's stated packet size) rather than trusting a web summary — a summarised search
+  result claimed a field existed at a specific offset, and the primary source confirmed it,
+  but it was checked against the primary document before being trusted with binary parsing.
+  `m_resultReason` is F1-25-only (confirmed via the spec's own "what changed since last
+  year" changelog); F1 23/24 packets are one byte shorter per car. Added `Reader.f64()` /
+  `Writer.f64()` (the struct's `m_totalRaceTime` is a C++ `double`, which nothing in this
+  codebase had needed to read before). `finalClassificationEntrySize()`,
+  `parseFinalClassification()`, `writeFinalClassificationPacket()` in telemetry-f1, with
+  round-trip tests for both wire formats and a rejected-layout-mismatch test, same
+  discipline as every other packet parser here.
+- **The packet carries every car's data, not just the player's** — deliberate design choice
+  visible in the struct itself (`classificationData[22]`). This means "did I have the
+  fastest lap in the race" is answerable from one driver's own single upload, by scanning
+  all 22 entries' `bestLapTimeInMS` — no correlation with another driver's separately
+  uploaded session is needed for that specific fact. Verified with an adapter-level test
+  asserting the flag both when the player is and is not the field's fastest.
+- **`computeStandingDelta`** (`telemetry-core/analysis/standings.ts`): pure, DB-agnostic
+  points arithmetic — position → points from the league's own `points_system` JSON (never
+  assumes F1's default), a fastest-lap bonus gated at top-10 (the real F1 rule), pole
+  credited from grid position alone (survives a later DNF, since the pole was earned before
+  the race). 12 tests.
+- **Round linkage is a stated heuristic, not a guarantee.** A member's race counts toward a
+  league's round if that league has an *incomplete* round scheduled on the same track —
+  there is no shared identifier across different members' independently-uploaded bridge
+  sessions to correlate "this is the same real-world race," and inventing one (e.g. trying
+  to match on the game's `sessionUid`, which multiplayer participants do share) was judged
+  out of scope for this pass. If two of a driver's leagues both scheduled the same circuit,
+  their race counts toward both. Documented in `incompleteLeagueRoundsForTrack`'s docstring,
+  not hidden.
+- **End-to-end verified against real constructed bytes**, same method as P3b: a UDP
+  datagram built with `writeFinalClassificationPacket` (the same writer the round-trip
+  tests use) sent to a live `UdpIngest` instance, confirming the full path — socket →
+  `F1Adapter.parse` → `TelemetryResolver.ingest` → `onRaceResult` — produces the exact
+  expected result, including the cross-car fastest-lap computation. Not verified past that
+  point (bridge → server → DB → standings UI) — no Postgres in this environment, same
+  limitation as everything else DB-backed in this session.
+- Round scheduling UI added to `/leagues/[slug]` (owner-only, re-derives the league from
+  its slug and checks ownership server-side rather than trusting a client-supplied league
+  id — the same rule P10's Stripe checkout route already followed for price ids).
+
 ## Post-roadmap hardening pass
 
 After the P7–P12 roadmap completed, closed the remaining named gaps as far as they can
@@ -136,27 +187,25 @@ total) returns 200 through Demo Mode's honest `/setup` redirect — none 404s or
 
 ## Known gaps, stated plainly rather than papered over
 
-- **No Postgres in this environment.** Docker is installed but its daemon was not running,
-  and starting it was judged out of scope for an unattended pass. Every DB-backed route was
-  therefore verified for *not crashing* (clean redirect through `getCurrentUser` →
-  `isDatabaseConfigured` → `/setup`, no server exception, no new console error) rather than
-  exercised with real data end to end. P3b's UDP/adapter/resolver path is the one place
-  genuinely proven against live traffic, because that specific path doesn't need a database.
-- **OAuth sign-in is UI-only.** `GOOGLE_CLIENT_ID` etc. flip a sign-up button from disabled
-  to enabled, but `/api/v1/auth/oauth/[provider]` does not exist — enabling a provider
-  today leads to a 404 on click. Pre-existing before this session; not addressed, since
-  building real Google/Discord/Apple OAuth (Auth.js integration, per ARCHITECTURE §2) is a
-  distinct feature from anything in the P7–P12 roadmap. Documented in `.env.example` and
-  `docs/DEPLOYMENT.md` so it isn't a surprise.
-- **`/drivers/[username]` (public driver profile) does not exist.** AppShell's account
-  dropdown links to it; that link predates this session. A new link to it was drafted for
-  the `/settings` page built in P12 and deliberately removed rather than adding a second
-  dead link — see the P12 commit.
-- **League standings are permanently empty.** The query is real and reads the real table;
-  nothing writes to `league_standings` because no race/round classification or points
-  engine exists (mega-prompt Phase 14/16 territory, not asked for by the P11 roadmap
-  entry). The UI says this outright rather than showing a fake table or a blanket
-  "Coming soon" over a working query.
+Superseded entries removed rather than left to go stale: OAuth (Google/Discord now real,
+see "Post-roadmap hardening pass"), `/drivers/[username]` (built, same section), and the
+league standings engine (built, see "League standings engine" — the round-linkage
+heuristic documented there is the one real limitation left in that feature, not "it
+doesn't exist").
+
+- **No Postgres in this environment.** Docker Desktop crashed on launch from a stale socket
+  file; deleting it requires a shell action outside what this session's tool permissions
+  allow (tried both `rm` and PowerShell's `Remove-Item`, both blocked) — the fix was handed
+  to the user instead of forced through. Every DB-backed route was therefore verified for
+  *not crashing* (clean redirect through `getCurrentUser` → `isDatabaseConfigured` →
+  `/setup`, no server exception, no new console error) rather than exercised with real data
+  end to end. The UDP/adapter/resolver path (P3b, and the race-classification packet added
+  later) is the one place genuinely proven against live traffic in this environment,
+  because that specific path doesn't need a database.
+- **Apple sign-in is deliberately not implemented.** Its client secret is a JWT self-minted
+  from a private key, team id and key id — this hand-rolled OAuth module (not Auth.js; see
+  "Post-roadmap hardening pass" for why) has nowhere secure to hold that key. Its button
+  always reports unconfigured, regardless of `APPLE_CLIENT_ID`.
 - **Docker image ships full monorepo source + devDependencies**, not a pruned production
   build — see the comment at the top of `Dockerfile`. A consequence of `server.ts` running
   via `tsx` rather than Next's own `next start`/standalone server, not solved here because

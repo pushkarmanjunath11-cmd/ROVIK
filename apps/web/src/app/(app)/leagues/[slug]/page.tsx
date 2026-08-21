@@ -1,11 +1,18 @@
-import { isLeagueMember, leagueBySlug, leagueStandings, listLeagueMembers } from "@apexlab/db";
-import { formatRelativeTime } from "@apexlab/telemetry-core";
+import {
+  isLeagueMember,
+  leagueBySlug,
+  leagueStandings,
+  listLeagueMembers,
+  listLeagueRounds,
+} from "@apexlab/db";
+import { formatRelativeTime, MAPPED_TRACK_IDS, TRACKS_BY_ID } from "@apexlab/telemetry-core";
 import { ChevronLeft, Lock } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 
 import { InviteCodeCard } from "@/components/app/LeagueInviteCode";
+import { ScheduleRoundForm } from "@/components/app/ScheduleRoundForm";
 import { EmptyState } from "@/components/ui/feedback";
 import { Badge } from "@/components/ui/primitives";
 import { DataTable, Panel, PanelBody, PanelHeader, Td, Th, Tr } from "@/components/ui/panel";
@@ -54,9 +61,10 @@ export default async function LeagueDetailPage({
     );
   }
 
-  const [members, standings] = await Promise.all([
+  const [members, standings, rounds] = await Promise.all([
     listLeagueMembers(league.id).catch(() => []),
     leagueStandings(league.id).catch(() => []),
+    listLeagueRounds(league.id).catch(() => []),
   ]);
   const track = league.game_id;
   const isOwner = league.owner_id === user.id;
@@ -99,7 +107,11 @@ export default async function LeagueDetailPage({
             {standings.length === 0 ? (
               <EmptyState
                 title="No standings yet"
-                body="Points are calculated from race results, and APEXLAB does not yet classify sessions into league rounds automatically — that engine is not built. Once it is, results recorded here will populate this table for real; nothing here is invented in the meantime."
+                body={
+                  rounds.length === 0
+                    ? "Schedule a round below, then race that circuit with the bridge running — a member's own race is classified automatically against any round their league has scheduled on that track."
+                    : "A round is scheduled, but no member has raced it yet. Standings update automatically once someone finishes a race there."
+                }
               />
             ) : (
               <DataTable>
@@ -147,6 +159,38 @@ export default async function LeagueDetailPage({
                 </li>
               ))}
             </ul>
+          </PanelBody>
+        </Panel>
+
+        <Panel>
+          <PanelHeader eyebrow="Season" title="Rounds" />
+          <PanelBody className="space-y-4">
+            {rounds.length === 0 ? (
+              <p className="text-sm text-ink-500">No rounds scheduled yet.</p>
+            ) : (
+              <ul className="space-y-2">
+                {rounds.map((r) => (
+                  <li key={r.id} className="flex items-center justify-between gap-3 text-sm">
+                    <span className="text-ink-200">
+                      <span className="tnum text-ink-500">R{r.ordinal}</span>{" "}
+                      {TRACKS_BY_ID.get(r.track_id)?.displayName ?? r.track_id}
+                    </span>
+                    <Badge tone={r.completed ? "good" : "neutral"}>
+                      {r.completed ? "Raced" : "Pending"}
+                    </Badge>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {isOwner ? (
+              <ScheduleRoundForm
+                leagueSlug={league.slug}
+                tracks={MAPPED_TRACK_IDS.map((id) => ({
+                  id,
+                  displayName: TRACKS_BY_ID.get(id)?.displayName ?? id,
+                }))}
+              />
+            ) : null}
           </PanelBody>
         </Panel>
       </div>

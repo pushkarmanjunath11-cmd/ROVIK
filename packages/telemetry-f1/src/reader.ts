@@ -71,6 +71,13 @@ export class Reader {
     this.off += 4;
     return v;
   }
+  /** C++ `double` — only the Final Classification packet's m_totalRaceTime uses this. */
+  f64(): number {
+    if (!this.need(8)) throw new RangeError("apexlab/f1: read past end");
+    const v = this.dv.getFloat64(this.off, true);
+    this.off += 8;
+    return v;
+  }
   skip(n: number): void {
     this.off += n;
   }

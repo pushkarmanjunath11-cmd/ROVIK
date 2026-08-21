@@ -70,6 +70,7 @@ export type BridgeToServer =
       /** base64 of the packed lap blob (see codec.ts), gzip applied by the transport. */
       telemetry: string | null;
     }
+  | { type: "race_result"; sessionUid: string; result: unknown }
   | { type: "heartbeat"; packetRateHz: number; framesSent: number; droppedFrames: number }
   | { type: "log"; level: "info" | "warn" | "error"; message: string };
 

@@ -1,6 +1,15 @@
 "use server";
 
-import { createLeague, isDatabaseConfigured, joinLeagueByInviteCode, leagueBySlug } from "@apexlab/db";
+import {
+  createLeague,
+  createLeagueRound,
+  isDatabaseConfigured,
+  joinLeagueByInviteCode,
+  leagueBySlug,
+  listLeagueRounds,
+} from "@apexlab/db";
+import { MAPPED_TRACK_IDS } from "@apexlab/telemetry-core";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
@@ -84,4 +93,41 @@ export async function joinLeagueAction(
     };
   }
   redirect(`/leagues/${league.slug}`);
+}
+
+const trackSchema = z.enum(MAPPED_TRACK_IDS as [string, ...string[]]);
+
+export async function createRoundAction(
+  _prev: LeagueFormState,
+  formData: FormData,
+): Promise<LeagueFormState> {
+  const user = await requireUser();
+  if (!isDatabaseConfigured()) return { error: "No database is configured. See /setup." };
+
+  const slug = String(formData.get("slug") ?? "");
+  const league = await leagueBySlug(slug).catch(() => null);
+  if (!league) return { error: "That league no longer exists." };
+  // Never trust a client-supplied league id for a privileged write — re-derive the league
+  // from its slug and check ownership server-side.
+  if (league.owner_id !== user.id) {
+    return { error: "Only the league owner can schedule rounds." };
+  }
+
+  const track = trackSchema.safeParse(formData.get("trackId"));
+  if (!track.success) {
+    return { error: null, fieldErrors: { trackId: "Choose a circuit with a corner map." } };
+  }
+
+  const existing = await listLeagueRounds(league.id).catch(() => []);
+  const nextOrdinal = existing.reduce((max, r) => Math.max(max, r.ordinal), 0) + 1;
+
+  await createLeagueRound({
+    leagueId: league.id,
+    ordinal: nextOrdinal,
+    trackId: track.data,
+    scheduledAt: null,
+  }).catch(() => null);
+
+  revalidatePath(`/leagues/${slug}`);
+  return { error: null };
 }

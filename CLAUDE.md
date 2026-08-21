@@ -88,7 +88,7 @@ Full detail on both paths: `docs/SETUP.md`. Docker/production: `docs/DEPLOYMENT.
 | 8 | Setup engine | done |
 | 9 | Mobile app | not started — explicitly out of scope, see NOTES.md |
 | 10 | Subscriptions | done — checkout, portal, webhooks; not exercised against a real Stripe account (no API keys in the dev environment) |
-| 11 | Leaderboards, leagues, social | leaderboards done; leagues done except standings, which are permanently empty until a race/round classification engine exists (see NOTES.md) |
+| 11 | Leaderboards, leagues, social | done — leagues include a real Final Classification packet parser, round scheduling, and points computation (see NOTES.md "League standings engine" for the one documented heuristic limitation) |
 | 12 | Admin, Docker, CI, docs | done |
 
 Every phase above except 9 is implemented, reachable from the nav, covered by the full
@@ -145,8 +145,11 @@ each gap and is more reliable than a summary duplicated here. Current state: OAu
 sign-in works for real for Google and Discord (`lib/auth/oauth.ts`); Apple is deliberately
 not implemented (its client secret is a self-minted JWT this hand-rolled module has
 nowhere secure to hold) and its button always reports unconfigured, never a 404.
-`/drivers/[username]` (public driver profile) is built. League standings are queried for
-real but permanently empty (no points/round engine). The Docker image ships full source
-rather than a pruned build. Docker Desktop itself would not start in this dev environment
-(a stale socket file from an earlier crash — see NOTES.md), so nothing here was tested
-against a real Postgres or a real Stripe account.
+`/drivers/[username]` (public driver profile) is built. League standings compute for real
+from an actual Final Classification packet parser and round scheduling — the one
+documented limitation is that a race is linked to a round by track match only (no shared
+identifier exists across different members' independently-uploaded sessions), not that
+the engine doesn't exist. The Docker image ships full source rather than a pruned build.
+Docker Desktop itself would not start in this dev environment (a stale socket file from an
+earlier crash, and the fix needs a shell permission this session doesn't have — see
+NOTES.md), so nothing here was tested against a real Postgres or a real Stripe account.

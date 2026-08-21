@@ -183,6 +183,38 @@ export interface ParsedPacket {
   /** Opponent classification, races only. */
   participants?: ParticipantSnapshot[];
   events?: TelemetryEvent[];
+  /** The driver's own result, sent once at the end of a race. */
+  raceResult?: RaceResultData;
+}
+
+export type RaceResultStatus =
+  | "invalid"
+  | "inactive"
+  | "active"
+  | "finished"
+  | "dnf"
+  | "disqualified"
+  | "not_classified"
+  | "retired";
+
+/**
+ * The driver's own classification from the game's end-of-race packet. `fastestLapInField`
+ * is knowable from this one packet alone — it carries every car's best lap, not only the
+ * player's — so no correlation with other drivers' separately-uploaded sessions is needed
+ * to award a fastest-lap bonus (see ARCHITECTURE-adjacent note in resolvers.ts).
+ */
+export interface RaceResultData {
+  position: number;
+  gridPosition: number;
+  numLaps: number;
+  points: number;
+  numPitStops: number;
+  resultStatus: RaceResultStatus;
+  bestLapTimeMs: number | null;
+  totalRaceTimeSec: number | null;
+  penaltiesTimeSec: number;
+  fastestLapInField: boolean;
+  fieldSize: number;
 }
 
 export interface ParticipantSnapshot {

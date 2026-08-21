@@ -175,6 +175,18 @@ export const VISUAL_COMPOUND: Readonly<Record<number, string>> = {
   21: "hard",
 };
 
+/** m_resultStatus on the Final Classification packet. */
+export const RESULT_STATUS: Readonly<Record<number, string>> = {
+  0: "invalid",
+  1: "inactive",
+  2: "active",
+  3: "finished",
+  4: "dnf",
+  5: "disqualified",
+  6: "not_classified",
+  7: "retired",
+};
+
 export const ERS_MODES: Readonly<Record<number, string>> = {
   0: "none",
   1: "medium",

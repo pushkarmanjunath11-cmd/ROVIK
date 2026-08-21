@@ -11,6 +11,7 @@ import { resampleLap } from "./resample";
 import type {
   LapCompletion,
   ParsedPacket,
+  RaceResultData,
   SessionDescriptor,
   TelemetryFrame,
 } from "./types";
@@ -35,6 +36,8 @@ export interface ResolverEvents {
   onSessionEnd?(uid: string): void;
   onFrame?(f: TelemetryFrame, sessionUid: string): void;
   onLapComplete?(lap: ResolvedLap, sessionUid: string): void;
+  /** Fires once, at the end of a race — see RaceResultData's docstring in types.ts. */
+  onRaceResult?(result: RaceResultData, sessionUid: string): void;
 }
 
 export interface ResolverOptions {
@@ -176,6 +179,11 @@ export class TelemetryResolver {
     if (packet.lapCompleted) {
       this.cutLap(packet.lapCompleted);
       this.currentLapNumber = packet.lapCompleted.lapNumber + 1;
+    }
+
+    // --- end-of-race classification -----------------------------------------
+    if (packet.raceResult) {
+      this.events.onRaceResult?.(packet.raceResult, packet.sessionUid);
     }
   }
 

@@ -12,6 +12,7 @@ import {
   type GameAdapter,
   type LapCompletion,
   type ParsedPacket,
+  type RaceResultData,
   type SessionDescriptor,
   type TelemetryFrame,
   type TrackRef,
@@ -24,6 +25,7 @@ import {
   parseCarStatus,
   parseCarTelemetry,
   parseEvent,
+  parseFinalClassification,
   parseLapData,
   parseMotion,
   parseParticipants,
@@ -33,7 +35,7 @@ import {
   type LapData,
   type SessionData,
 } from "./packets";
-import { HEADER_SIZE, PACKET_ID, SUPPORTED_FORMATS, TRACK_IDS } from "./spec";
+import { HEADER_SIZE, PACKET_ID, RESULT_STATUS, SUPPORTED_FORMATS, TRACK_IDS } from "./spec";
 
 interface AdapterState {
   sessionUid: string | null;
@@ -257,6 +259,39 @@ export class F1Adapter implements GameAdapter {
             penaltiesMs: 0,
             status: null,
           })),
+        };
+      }
+
+      case PACKET_ID.FINAL_CLASSIFICATION: {
+        const c = parseFinalClassification(header, buf);
+        if (!c) return this.diagnose("layout_mismatch", header.packetId, header.packetFormat);
+        const mine = c.cars[header.playerCarIndex];
+        if (!mine) return null; // player's own vehicle index absent — nothing to report
+
+        // The packet carries every car's best lap, not only the player's, so "fastest lap
+        // in the field" is answerable from this one upload — no cross-referencing another
+        // driver's separately-uploaded session is needed (see RaceResultData's docstring).
+        let fastestOverall = mine.bestLapTimeMs > 0 ? mine.bestLapTimeMs : Infinity;
+        for (const car of c.cars) {
+          if (car.bestLapTimeMs > 0 && car.bestLapTimeMs < fastestOverall) fastestOverall = car.bestLapTimeMs;
+        }
+        const fastestLapInField = mine.bestLapTimeMs > 0 && mine.bestLapTimeMs === fastestOverall;
+
+        return {
+          ...base,
+          raceResult: {
+            position: mine.position,
+            gridPosition: mine.gridPosition,
+            numLaps: mine.numLaps,
+            points: mine.points,
+            numPitStops: mine.numPitStops,
+            resultStatus: (RESULT_STATUS[mine.resultStatus] ?? "invalid") as RaceResultData["resultStatus"],
+            bestLapTimeMs: mine.bestLapTimeMs > 0 ? mine.bestLapTimeMs : null,
+            totalRaceTimeSec: mine.totalRaceTimeSec > 0 ? mine.totalRaceTimeSec : null,
+            penaltiesTimeSec: mine.penaltiesTimeSec,
+            fastestLapInField,
+            fieldSize: c.numCars,
+          },
         };
       }
 

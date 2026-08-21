@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import { F1Adapter } from "./adapter";
 import {
+  finalClassificationEntrySize,
   lapDataLayoutSize,
   parseCarStatus,
   parseCarTelemetry,
   parseEvent,
+  parseFinalClassification,
   parseLapData,
   parseMotion,
   parseSession,
@@ -17,6 +19,7 @@ import {
   writeCarStatusPacket,
   writeCarTelemetryPacket,
   writeEventPacket,
+  writeFinalClassificationPacket,
   writeLapDataPacket,
   writeMotionPacket,
   writeSessionPacket,
@@ -213,6 +216,91 @@ describe("car status", () => {
   });
 });
 
+describe("final classification", () => {
+  const winner = {
+    position: 1,
+    numLaps: 30,
+    gridPosition: 3,
+    points: 25,
+    numPitStops: 1,
+    resultStatus: 3, // finished
+    resultReason: 2, // finished
+    bestLapTimeMs: 71_500,
+    totalRaceTimeSec: 2145.789,
+    penaltiesTimeSec: 0,
+    numPenalties: 0,
+  };
+  const dnf = {
+    position: 18,
+    numLaps: 12,
+    gridPosition: 9,
+    points: 0,
+    numPitStops: 2,
+    resultStatus: 4, // didnotfinish
+    resultReason: 8, // mechanical failure
+    bestLapTimeMs: 73_100,
+    totalRaceTimeSec: 0,
+    penaltiesTimeSec: 5,
+    numPenalties: 1,
+  };
+
+  it("round-trips a field of cars, keyed by vehicle index, on F1 25 (with resultReason)", () => {
+    const buf = writeFinalClassificationPacket(header(PACKET_ID.FINAL_CLASSIFICATION, 2025), [
+      winner,
+      dnf,
+    ]);
+    const h = readHeader(buf)!;
+    const c = parseFinalClassification(h, buf)!;
+    expect(c.numCars).toBe(2);
+    expect(c.cars).toHaveLength(2);
+
+    expect(c.cars[0]).toMatchObject({ vehicleIdx: 0, position: 1, points: 25, resultStatus: 3, resultReason: 2 });
+    expect(c.cars[0]!.bestLapTimeMs).toBe(71_500);
+    expect(c.cars[0]!.totalRaceTimeSec).toBeCloseTo(2145.789, 3);
+
+    expect(c.cars[1]).toMatchObject({
+      vehicleIdx: 1,
+      position: 18,
+      resultStatus: 4,
+      resultReason: 8,
+      numPenalties: 1,
+    });
+  });
+
+  it("round-trips on F1 24, which has no resultReason field", () => {
+    const buf = writeFinalClassificationPacket(header(PACKET_ID.FINAL_CLASSIFICATION, 2024), [winner]);
+    const h = readHeader(buf)!;
+    const c = parseFinalClassification(h, buf)!;
+    // resultReason does not exist on the wire for this format — always reported as 0
+    // (invalid) rather than reading the next field's bytes as if it were there.
+    expect(c.cars[0]!.resultReason).toBe(0);
+    expect(c.cars[0]!.resultStatus).toBe(3);
+    expect(c.cars[0]!.points).toBe(25);
+    expect(c.cars[0]!.bestLapTimeMs).toBe(71_500);
+  });
+
+  it("a 2024 packet is one byte per car shorter than a 2025 packet", () => {
+    expect(finalClassificationEntrySize(2024)).toBe(45);
+    expect(finalClassificationEntrySize(2023)).toBe(45);
+    expect(finalClassificationEntrySize(2025)).toBe(46);
+  });
+
+  it("refuses to parse when the stride does not match the declared layout", () => {
+    // A 2025-format packet fed to a 2024-format header reads one byte short per car —
+    // the exact "plausible-looking but wrong" case the rest of the parser layer rejects.
+    const buf = writeFinalClassificationPacket(header(PACKET_ID.FINAL_CLASSIFICATION, 2025), [winner]);
+    const wrongFormatHeader = { ...readHeader(buf)!, packetFormat: 2024 };
+    expect(parseFinalClassification(wrongFormatHeader, buf)).toBeNull();
+  });
+
+  it("rejects a numCars value that could read past the array", () => {
+    const buf = writeFinalClassificationPacket(header(PACKET_ID.FINAL_CLASSIFICATION), [winner]);
+    buf[HEADER_SIZE] = 250; // corrupt numCars to an impossible value
+    const h = readHeader(buf)!;
+    expect(parseFinalClassification(h, buf)).toBeNull();
+  });
+});
+
 describe("motion", () => {
   it("round-trips world position and yaw", () => {
     const buf = writeMotionPacket(header(PACKET_ID.MOTION), [123.5, -4.25, 987.75], 1.5);
@@ -334,6 +422,64 @@ describe("adapter", () => {
     expect(second!.lapCompleted!.validity).toBe("invalid");
   });
 
+  it("produces a race result for the player's own vehicle index, with the fastest-lap flag computed across the whole field", () => {
+    const a = new F1Adapter();
+    const h = header(PACKET_ID.FINAL_CLASSIFICATION); // playerCarIndex: 3
+
+    const cars = [
+      { position: 1, numLaps: 30, gridPosition: 2, points: 25, numPitStops: 1, resultStatus: 3, resultReason: 2, bestLapTimeMs: 71_800, totalRaceTimeSec: 2100, penaltiesTimeSec: 0, numPenalties: 0 },
+      { position: 2, numLaps: 30, gridPosition: 1, points: 18, numPitStops: 1, resultStatus: 3, resultReason: 2, bestLapTimeMs: 71_600, totalRaceTimeSec: 2103, penaltiesTimeSec: 0, numPenalties: 0 },
+      { position: 3, numLaps: 30, gridPosition: 4, points: 15, numPitStops: 2, resultStatus: 3, resultReason: 2, bestLapTimeMs: 71_900, totalRaceTimeSec: 2108, penaltiesTimeSec: 0, numPenalties: 0 },
+      // vehicle index 3 — the player. Fastest lap of the field: nobody else dips below 71_600.
+      { position: 4, numLaps: 30, gridPosition: 6, points: 12, numPitStops: 1, resultStatus: 3, resultReason: 2, bestLapTimeMs: 71_500, totalRaceTimeSec: 2110, penaltiesTimeSec: 5, numPenalties: 1 },
+    ];
+    const packet = a.parse(writeFinalClassificationPacket(h, cars));
+
+    expect(packet?.raceResult).toEqual({
+      position: 4,
+      gridPosition: 6,
+      numLaps: 30,
+      points: 12,
+      numPitStops: 1,
+      resultStatus: "finished",
+      bestLapTimeMs: 71_500,
+      totalRaceTimeSec: 2110,
+      penaltiesTimeSec: 5,
+      fastestLapInField: true,
+      fieldSize: 4,
+    });
+  });
+
+  it("does not credit the fastest-lap flag when another car in the field was quicker", () => {
+    const a = new F1Adapter();
+    const h = header(PACKET_ID.FINAL_CLASSIFICATION);
+    const cars = [
+      { position: 1, numLaps: 30, gridPosition: 1, points: 25, numPitStops: 1, resultStatus: 3, resultReason: 2, bestLapTimeMs: 70_000, totalRaceTimeSec: 2090, penaltiesTimeSec: 0, numPenalties: 0 },
+      { position: 2, numLaps: 30, gridPosition: 2, points: 18, numPitStops: 1, resultStatus: 3, resultReason: 2, bestLapTimeMs: 71_000, totalRaceTimeSec: 2095, penaltiesTimeSec: 0, numPenalties: 0 },
+      { position: 3, numLaps: 30, gridPosition: 3, points: 15, numPitStops: 1, resultStatus: 3, resultReason: 2, bestLapTimeMs: 71_200, totalRaceTimeSec: 2100, penaltiesTimeSec: 0, numPenalties: 0 },
+      { position: 4, numLaps: 30, gridPosition: 4, points: 12, numPitStops: 1, resultStatus: 3, resultReason: 2, bestLapTimeMs: 71_500, totalRaceTimeSec: 2110, penaltiesTimeSec: 0, numPenalties: 0 },
+    ];
+    const packet = a.parse(writeFinalClassificationPacket(h, cars));
+    expect(packet?.raceResult?.fastestLapInField).toBe(false);
+  });
+
+  it("maps a DNF's result status and reports no lap time when none was set", () => {
+    const a = new F1Adapter();
+    const h = header(PACKET_ID.FINAL_CLASSIFICATION);
+    const cars = [
+      {}, {}, {},
+      { position: 20, numLaps: 4, gridPosition: 12, points: 0, numPitStops: 0, resultStatus: 4, resultReason: 8, bestLapTimeMs: 0, totalRaceTimeSec: 0, penaltiesTimeSec: 0, numPenalties: 0 },
+    ].map((c) => ({
+      position: 0, numLaps: 0, gridPosition: 0, points: 0, numPitStops: 0, resultStatus: 0,
+      resultReason: 0, bestLapTimeMs: 0, totalRaceTimeSec: 0, penaltiesTimeSec: 0, numPenalties: 0,
+      ...c,
+    }));
+    const packet = a.parse(writeFinalClassificationPacket(h, cars));
+    expect(packet?.raceResult?.resultStatus).toBe("dnf");
+    expect(packet?.raceResult?.bestLapTimeMs).toBeNull();
+    expect(packet?.raceResult?.totalRaceTimeSec).toBeNull();
+  });
+
   it("accepts only supported packet formats", () => {
     const a = new F1Adapter();
     const good = writeSessionPacket(header(PACKET_ID.SESSION), {
@@ -395,5 +541,17 @@ describe("packet sizes match the published specification", () => {
       sector: 1, currentLapInvalid: false,
     });
     expect(buf.byteLength).toBe(1285);
+  });
+
+  it("final classification (2025) — the spec document states 1042 bytes exactly", () => {
+    const buf = writeFinalClassificationPacket(header(PACKET_ID.FINAL_CLASSIFICATION, 2025), []);
+    expect(buf.byteLength).toBe(HEADER_SIZE + 1 + MAX_CARS * 46);
+    expect(buf.byteLength).toBe(1042);
+  });
+
+  it("final classification (2024) — one byte shorter per car, no resultReason", () => {
+    const buf = writeFinalClassificationPacket(header(PACKET_ID.FINAL_CLASSIFICATION, 2024), []);
+    expect(buf.byteLength).toBe(HEADER_SIZE + 1 + MAX_CARS * 45);
+    expect(buf.byteLength).toBe(1020);
   });
 });

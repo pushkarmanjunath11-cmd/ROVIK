@@ -547,4 +547,94 @@ export function parseEvent(header: F1Header, bytes: Uint8Array): EventData | nul
   }
 }
 
+// --------------------------------------------------------- final classification --
+
+/**
+ * m_resultReason was added to this struct in F1 25 (confirmed against the official F1 25
+ * UDP specification's "what has changed since last year" changelog); F1 23/24 entries are
+ * one byte shorter and have no result reason.
+ */
+export function finalClassificationEntrySize(packetFormat: number): number {
+  let size = 6; // position, numLaps, gridPosition, points, numPitStops, resultStatus
+  if (packetFormat >= 2025) size += 1; // resultReason
+  size += 4; // bestLapTimeInMS
+  size += 8; // totalRaceTime (double)
+  size += 3; // penaltiesTime, numPenalties, numTyreStints
+  size += 8 + 8 + 8; // tyreStintsActual / Visual / EndLaps, 8 bytes each
+  return size;
+}
+
+export interface CarClassification {
+  vehicleIdx: number;
+  position: number;
+  numLaps: number;
+  gridPosition: number;
+  points: number;
+  numPitStops: number;
+  resultStatus: number;
+  /** 0 (invalid) on F1 23/24, which do not send this field. */
+  resultReason: number;
+  bestLapTimeMs: number;
+  totalRaceTimeSec: number;
+  penaltiesTimeSec: number;
+  numPenalties: number;
+}
+
+export interface FinalClassification {
+  numCars: number;
+  /** Every car the game reported, indexed by vehicle index — not just the player's. */
+  cars: CarClassification[];
+}
+
+export function parseFinalClassification(
+  header: F1Header,
+  bytes: Uint8Array,
+): FinalClassification | null {
+  try {
+    const r = new Reader(bytes, HEADER_SIZE);
+    const numCars = r.u8();
+    if (numCars < 0 || numCars > MAX_CARS) return null;
+
+    const body = bytes.byteLength - HEADER_SIZE - 1;
+    const stride = Math.floor(body / MAX_CARS);
+    const expected = finalClassificationEntrySize(header.packetFormat);
+    // A layout mismatch here means every field after it would be misread — refuse rather
+    // than guess (same rule the whole parser layer follows for exactly this reason).
+    if (stride !== expected) return null;
+
+    const cars: CarClassification[] = [];
+    for (let i = 0; i < numCars; i++) {
+      const c = new Reader(bytes, HEADER_SIZE + 1 + i * stride);
+      const position = c.u8();
+      const numLaps = c.u8();
+      const gridPosition = c.u8();
+      const points = c.u8();
+      const numPitStops = c.u8();
+      const resultStatus = c.u8();
+      const resultReason = header.packetFormat >= 2025 ? c.u8() : 0;
+      const bestLapTimeMs = c.u32();
+      const totalRaceTimeSec = c.f64();
+      const penaltiesTimeSec = c.u8();
+      const numPenalties = c.u8();
+      cars.push({
+        vehicleIdx: i,
+        position,
+        numLaps,
+        gridPosition,
+        points,
+        numPitStops,
+        resultStatus,
+        resultReason,
+        bestLapTimeMs,
+        totalRaceTimeSec,
+        penaltiesTimeSec,
+        numPenalties,
+      });
+    }
+    return { numCars, cars };
+  } catch {
+    return null;
+  }
+}
+
 export { PACKET_ID };

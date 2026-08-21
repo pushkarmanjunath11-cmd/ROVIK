@@ -848,12 +848,8 @@ export function listLeagueMembers(leagueId: string): Promise<LeagueMemberRow[]> 
   );
 }
 
-/**
- * Standings are read directly from `league_standings`. Nothing in APEXLAB writes to that
- * table yet — race-round classification and points calculation are not implemented — so
- * this legitimately returns an empty array for every league today. That is surfaced
- * honestly in the UI (see /leagues/[slug]) rather than backed by invented numbers.
- */
+/** Standings are read directly from `league_standings`, updated by applyStandingDelta
+ * below whenever a member's race is classified against a scheduled round. */
 export function leagueStandings(leagueId: string): Promise<LeagueStandingRow[]> {
   return sql<LeagueStandingRow>(
     `SELECT ls.*, p.username, p.display_name
@@ -862,6 +858,155 @@ export function leagueStandings(leagueId: string): Promise<LeagueStandingRow[]> 
      WHERE ls.league_id = $1
      ORDER BY ls.points DESC`,
     [leagueId],
+  );
+}
+
+/* ------------------------------------------------------------ league rounds -- */
+
+export interface LeagueRoundRow {
+  id: string;
+  league_id: string;
+  ordinal: number;
+  track_id: string;
+  scheduled_at: Date | null;
+  laps: number | null;
+  completed: boolean;
+}
+
+export function listLeagueRounds(leagueId: string): Promise<LeagueRoundRow[]> {
+  return sql<LeagueRoundRow>(
+    `SELECT * FROM league_rounds WHERE league_id = $1 ORDER BY ordinal`,
+    [leagueId],
+  );
+}
+
+export async function createLeagueRound(input: {
+  leagueId: string;
+  ordinal: number;
+  trackId: string;
+  scheduledAt: Date | null;
+}): Promise<string> {
+  const row = await one<{ id: string }>(
+    `INSERT INTO league_rounds (league_id, ordinal, track_id, scheduled_at)
+     VALUES ($1,$2,$3,$4)
+     RETURNING id`,
+    [input.leagueId, input.ordinal, input.trackId, input.scheduledAt],
+  );
+  return row!.id;
+}
+
+/**
+ * A member's own race counts toward a league's round if that league has an incomplete
+ * round scheduled on the same track. There is no other correlation available: each
+ * member's bridge uploads their own session independently, with no shared identifier
+ * tying separate uploads to "the same real-world race" — see NOTES.md. If a driver
+ * belongs to two leagues that both scheduled the same circuit, their race counts toward
+ * both; that is the honest consequence of the heuristic, not a bug to work around.
+ */
+export function incompleteLeagueRoundsForTrack(
+  userId: string,
+  gameId: string,
+  trackId: string,
+): Promise<(LeagueRoundRow & { points_system: Record<string, number> })[]> {
+  return sql(
+    `SELECT lr.*, l.points_system
+     FROM league_rounds lr
+     JOIN leagues l ON l.id = lr.league_id
+     JOIN league_members lm ON lm.league_id = l.id AND lm.user_id = $1
+     WHERE lr.track_id = $3 AND lr.completed = false AND l.game_id = $2
+     ORDER BY lr.ordinal`,
+    [userId, gameId, trackId],
+  );
+}
+
+export async function completeLeagueRound(roundId: string): Promise<void> {
+  await sql(`UPDATE league_rounds SET completed = true WHERE id = $1`, [roundId]);
+}
+
+/** Atomic increment — safe to call once per (league, user, race), never a full overwrite. */
+export async function applyStandingDelta(input: {
+  leagueId: string;
+  userId: string;
+  points: number;
+  wins: number;
+  podiums: number;
+  poles: number;
+  fastestLaps: number;
+  dnfs: number;
+}): Promise<void> {
+  await sql(
+    `INSERT INTO league_standings
+       (league_id, user_id, points, wins, podiums, poles, fastest_laps, dnfs, updated_at)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8, now())
+     ON CONFLICT (league_id, user_id) DO UPDATE SET
+       points = league_standings.points + EXCLUDED.points,
+       wins = league_standings.wins + EXCLUDED.wins,
+       podiums = league_standings.podiums + EXCLUDED.podiums,
+       poles = league_standings.poles + EXCLUDED.poles,
+       fastest_laps = league_standings.fastest_laps + EXCLUDED.fastest_laps,
+       dnfs = league_standings.dnfs + EXCLUDED.dnfs,
+       updated_at = now()`,
+    [
+      input.leagueId, input.userId, input.points, input.wins,
+      input.podiums, input.poles, input.fastestLaps, input.dnfs,
+    ],
+  );
+}
+
+/* -------------------------------------------------------------------- races -- */
+
+export async function insertRace(input: {
+  sessionId: string;
+  userId: string;
+  leagueId: string | null;
+  trackId: string | null;
+  lapsTotal: number | null;
+  gridPosition: number | null;
+  finishPosition: number | null;
+  bestLapMs: number | null;
+  pitStops: number;
+  penaltiesMs: number;
+  dnf: boolean;
+}): Promise<string> {
+  const row = await one<{ id: string }>(
+    `INSERT INTO races
+       (session_id, user_id, league_id, track_id, laps_total, grid_position,
+        finish_position, best_lap_ms, pit_stops, penalties_ms, dnf)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
+     RETURNING id`,
+    [
+      input.sessionId, input.userId, input.leagueId, input.trackId, input.lapsTotal,
+      input.gridPosition, input.finishPosition, input.bestLapMs, input.pitStops,
+      input.penaltiesMs, input.dnf,
+    ],
+  );
+  return row!.id;
+}
+
+export interface RaceRow {
+  id: string;
+  session_id: string;
+  user_id: string;
+  league_id: string | null;
+  track_id: string | null;
+  laps_total: number | null;
+  grid_position: number | null;
+  finish_position: number | null;
+  best_lap_ms: number | null;
+  pit_stops: number;
+  penalties_ms: number;
+  dnf: boolean;
+  created_at: Date;
+  track_name?: string;
+}
+
+export function recentRaces(userId: string, limit = 20): Promise<RaceRow[]> {
+  return sql<RaceRow>(
+    `SELECT r.*, t.display_name AS track_name
+     FROM races r LEFT JOIN tracks t ON t.id = r.track_id
+     WHERE r.user_id = $1
+     ORDER BY r.created_at DESC LIMIT $2`,
+    [userId, limit],
   );
 }
 

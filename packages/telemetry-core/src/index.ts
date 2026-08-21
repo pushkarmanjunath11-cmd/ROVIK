@@ -24,3 +24,4 @@ export * from "./analysis/score";
 export * from "./analysis/insights";
 export * from "./analysis/coach";
 export * from "./analysis/setup";
+export * from "./analysis/standings";

@@ -174,6 +174,10 @@ async function main(): Promise<void> {
         ws.send({ type: "session_end", sessionUid: uid });
         sessionUid = null;
       },
+      onRaceResult(result) {
+        if (!sessionUid) return;
+        ws.send({ type: "race_result", sessionUid, result });
+      },
     },
   });
 
