@@ -162,10 +162,15 @@ export class TelemetryResolver {
         this.currentLapNumber = lapNo;
       }
       // Distance reset without an explicit completion packet: cut the lap anyway.
+      // Skipped when this same packet also carries an explicit completion (below) —
+      // otherwise this fires first, empties lapFrames, and the explicit completion
+      // that follows finds nothing left to cut, silently discarding the real
+      // validity/sector data in favour of the "unverified" fallback.
       if (
         lapNo !== null &&
         this.currentLapNumber !== null &&
-        lapNo !== this.currentLapNumber
+        lapNo !== this.currentLapNumber &&
+        !packet.lapCompleted
       ) {
         this.cutLap(null);
         this.currentLapNumber = lapNo;
