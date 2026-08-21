@@ -67,10 +67,10 @@ export function unpackLap(bytes: Uint8Array, lapId = ""): LapTelemetry {
       : bytes.slice().buffer;
   const dv = new DataView(buf);
 
-  if (dv.getUint32(0, true) !== MAGIC) throw new Error("apexlab: not a lap blob");
+  if (dv.getUint32(0, true) !== MAGIC) throw new Error("rovik: not a lap blob");
   const version = dv.getUint8(4);
   if (version !== BLOB_SCHEMA_VERSION) {
-    throw new Error(`apexlab: unsupported lap blob version ${version}`);
+    throw new Error(`rovik: unsupported lap blob version ${version}`);
   }
   const channelCount = dv.getUint8(5);
   const gridStepM = dv.getFloat32(8, true);

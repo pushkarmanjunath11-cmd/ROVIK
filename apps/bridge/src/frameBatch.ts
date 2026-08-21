@@ -10,7 +10,7 @@ import {
   WIRE_CHANNELS,
   type TelemetryFrame,
   type WireChannel,
-} from "@apexlab/telemetry-core";
+} from "@rovik/telemetry-core";
 
 /** Everything the live view needs; excludes lap-analysis-only channels like fuel/ERS. */
 export const LIVE_WIRE_CHANNELS: readonly WireChannel[] = [
@@ -78,7 +78,7 @@ function wireValue(f: TelemetryFrame, ch: WireChannel): number {
       return packFlags(f.flags);
     default: {
       const exhaustive: never = ch;
-      throw new Error(`apexlab/bridge: unhandled wire channel ${String(exhaustive)}`);
+      throw new Error(`rovik/bridge: unhandled wire channel ${String(exhaustive)}`);
     }
   }
 }

@@ -19,7 +19,7 @@ import {
   type Insight,
   type LapChannel,
   type TrackSegment,
-} from "@apexlab/telemetry-core";
+} from "@rovik/telemetry-core";
 import { Gauge, Info } from "lucide-react";
 import * as React from "react";
 

@@ -5,7 +5,7 @@
  *
  * The centreline is derived from the game's own world-position telemetry when it is
  * present, and falls back to the circuit's geometry model otherwise. No licensed circuit
- * artwork is used anywhere in APEXLAB.
+ * artwork is used anywhere in ROVIK.
  *
  * Colour encodings, each chosen for the job it does:
  *   speed   sequential — one hue (amber), dark → light, monotonic lightness
@@ -16,7 +16,7 @@
 import {
   getTrackGeometry,
   type LapTelemetry,
-} from "@apexlab/telemetry-core";
+} from "@rovik/telemetry-core";
 import * as React from "react";
 
 import { DELTA_GAIN, DELTA_LOSS } from "@/lib/telemetry/draw";
@@ -241,7 +241,7 @@ export function TrackMap({
     return (
       <div className={cn("grid place-items-center rounded-lg bg-graphite-900 p-8 text-center", className)}>
         <p className="max-w-xs text-sm text-ink-500">
-          No track map for this circuit yet. Position telemetry was not recorded and APEXLAB
+          No track map for this circuit yet. Position telemetry was not recorded and ROVIK
           has no geometry for it, so the racing line cannot be drawn.
         </p>
       </div>

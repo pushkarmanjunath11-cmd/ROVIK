@@ -1,5 +1,5 @@
 /**
- * APEXLAB — game-agnostic telemetry contract.
+ * ROVIK — game-agnostic telemetry contract.
  *
  * Nothing in this file knows about any particular racing title. Game adapters
  * (see `packages/telemetry-f1`) translate binary packets into these shapes; every

@@ -4,7 +4,7 @@
  * Games emit telemetry at a fixed *time* rate, which means a slow lap has more samples
  * in the corners and a fast lap has more on the straights. Comparing them in the time
  * domain requires alignment. Resampling onto a distance grid removes the problem
- * entirely and is what makes every comparison feature in APEXLAB cheap.
+ * entirely and is what makes every comparison feature in ROVIK cheap.
  */
 
 import { CHANNEL_META, LAP_CHANNELS, type LapChannel, type LapTelemetry } from "./channels";

@@ -1,5 +1,5 @@
 /**
- * @apexlab/telemetry-core
+ * @rovik/telemetry-core
  *
  * Game-agnostic telemetry types, storage codec, and the analysis engine.
  * Zero runtime dependencies — this package is consumed by the Next.js server, the

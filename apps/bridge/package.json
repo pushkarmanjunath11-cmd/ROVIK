@@ -1,18 +1,18 @@
 {
-  "name": "@apexlab/bridge",
+  "name": "@rovik/bridge",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "main": "./src/index.ts",
-  "bin": { "apexlab-bridge": "./src/main.ts" },
+  "bin": { "rovik-bridge": "./src/main.ts" },
   "scripts": {
     "start": "tsx src/main.ts",
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit"
   },
   "dependencies": {
-    "@apexlab/telemetry-core": "workspace:*",
-    "@apexlab/telemetry-f1": "workspace:*",
+    "@rovik/telemetry-core": "workspace:*",
+    "@rovik/telemetry-f1": "workspace:*",
     "ws": "^8.18.0"
   },
   "devDependencies": {

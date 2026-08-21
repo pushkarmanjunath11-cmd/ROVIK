@@ -3,13 +3,13 @@
 /**
  * Landing-page hero visualisation.
  *
- * Not a video and not a mockup — it runs the real lap simulator from `@apexlab/sim` and
+ * Not a video and not a mockup — it runs the real lap simulator from `@rovik/sim` and
  * the real drawing code, so what a visitor sees on the marketing page is the product's
  * actual rendering path. The lap is synthetic and labelled as such.
  */
 
-import { formatLapTime, getTrackGeometry, type LapTelemetry } from "@apexlab/telemetry-core";
-import { DRIVER_PRESETS, generateLap } from "@apexlab/sim";
+import { formatLapTime, getTrackGeometry, type LapTelemetry } from "@rovik/telemetry-core";
+import { DRIVER_PRESETS, generateLap } from "@rovik/sim";
 import * as React from "react";
 
 const AMBER = "#e9a227";

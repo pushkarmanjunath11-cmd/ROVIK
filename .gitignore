@@ -9,5 +9,4 @@ coverage/
 .env*.local
 .DS_Store
 .pnpm-store/
-apps/bridge/.apexlab/
-data/
+apps/bridge/.rovik/

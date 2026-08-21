@@ -3,7 +3,7 @@ import "server-only";
 /**
  * Race engineer service.
  *
- * Binds the pure analysis engine in `@apexlab/telemetry-core` to real stored laps:
+ * Binds the pure analysis engine in `@rovik/telemetry-core` to real stored laps:
  * loads telemetry, picks a reference, runs the analyser, optionally rephrases the prose,
  * caches the result in `ai_analysis`, and returns something the UI can render directly.
  *
@@ -22,7 +22,7 @@ import {
   type CoachingBrief,
   type Insight,
   type LapTelemetry,
-} from "@apexlab/telemetry-core";
+} from "@rovik/telemetry-core";
 import {
   getAiAnalysis,
   isDatabaseConfigured,
@@ -33,8 +33,8 @@ import {
   recentSessions,
   sessionLaps,
   type LapRow,
-} from "@apexlab/db";
-import { getDemoSession } from "@apexlab/sim";
+} from "@rovik/db";
+import { getDemoSession } from "@rovik/sim";
 
 import { phrasingStatus, rephrase, toGroundingValues } from "./phrasing";
 
@@ -104,7 +104,7 @@ export async function analyseLapForUser(
   if (!telemetry) return null;
 
   const segments = lap.track_id ? (getTrackGeometry(lap.track_id)?.segments ?? []) : [];
-  const { analyseLap } = await import("@apexlab/telemetry-core");
+  const { analyseLap } = await import("@rovik/telemetry-core");
   const result = analyseLap({
     lap: telemetry,
     reference,

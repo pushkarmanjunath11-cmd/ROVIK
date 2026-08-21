@@ -1,4 +1,4 @@
-import { consumeRateLimit, createPairingCode } from "@apexlab/db";
+import { consumeRateLimit, createPairingCode } from "@rovik/db";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 

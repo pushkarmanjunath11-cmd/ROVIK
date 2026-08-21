@@ -37,7 +37,7 @@ export function MarketingNav() {
       )}
     >
       <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-5 lg:px-8">
-        <Link href="/" aria-label="APEXLAB home">
+        <Link href="/" aria-label="ROVIK home">
           <Wordmark />
         </Link>
 
@@ -143,9 +143,9 @@ export function MarketingFooter() {
           />
         </div>
         <div className="mt-12 flex flex-col gap-3 border-t border-[var(--hairline)] pt-6 text-xs text-ink-600 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} APEXLAB. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} ROVIK. All rights reserved.</p>
           <p className="max-w-xl text-pretty">
-            APEXLAB is an independent analytics platform. It is not affiliated with, endorsed
+            ROVIK is an independent analytics platform. It is not affiliated with, endorsed
             by, or connected to Formula 1, the FIA, any Formula 1 team, or any game publisher.
             Circuit and team names are used descriptively.
           </p>

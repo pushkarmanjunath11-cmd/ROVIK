@@ -14,7 +14,7 @@ import {
   CHANNEL_META,
   type LapChannel,
   type LapTelemetry,
-} from "@apexlab/telemetry-core";
+} from "@rovik/telemetry-core";
 
 export interface Series {
   id: string;

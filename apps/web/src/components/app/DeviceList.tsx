@@ -26,7 +26,7 @@ export function DeviceList({ devices }: { devices: DeviceView[] }) {
       <EmptyState
         icon={<Monitor className="size-8" />}
         title="No devices yet"
-        body="Generate a pairing code above and enter it in the APEXLAB Bridge. Once paired, the device appears here with its live connection state."
+        body="Generate a pairing code above and enter it in the ROVIK Bridge. Once paired, the device appears here with its live connection state."
       />
     );
   }

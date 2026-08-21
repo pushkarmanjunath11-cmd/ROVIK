@@ -1,5 +1,5 @@
 /**
- * APEXLAB brand mark.
+ * ROVIK brand mark.
  *
  * The glyph is an apex: two racing-line tangents meeting at a point, with the clipping
  * point marked. Drawn as inline SVG so it inherits colour and scales to any size without

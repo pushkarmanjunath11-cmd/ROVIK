@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * APEXLAB design system — overlays and navigation primitives.
+ * ROVIK design system — overlays and navigation primitives.
  * Thin styling layers over Radix, which supplies focus management and ARIA.
  */
 

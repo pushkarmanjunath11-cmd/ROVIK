@@ -1,6 +1,6 @@
 #!/usr/bin/env tsx
 /**
- * APEXLAB telemetry simulator.
+ * ROVIK telemetry simulator.
  *
  *   pnpm sim --track zandvoort --port 20777 --laps 5
  *
@@ -8,7 +8,7 @@
  * Point the bridge at the same port and the entire ingest path runs without a game.
  */
 
-import { MAPPED_TRACK_IDS, formatLapTime } from "@apexlab/telemetry-core";
+import { MAPPED_TRACK_IDS, formatLapTime } from "@rovik/telemetry-core";
 
 import { DRIVER_PRESETS, type DriverProfile } from "./lapModel";
 import { TelemetrySimulator } from "./udpSender";
@@ -56,7 +56,7 @@ function parseArgs(argv: string[]): Args {
 
 function usage(): void {
   console.log(`
-APEXLAB telemetry simulator
+ROVIK telemetry simulator
 
   --track <id>     circuit to drive        (default zandvoort)
   --host <ip>      destination host        (default 127.0.0.1)
@@ -88,7 +88,7 @@ async function main(): Promise<void> {
   }
 
   console.log(
-    `APEXLAB simulator → ${args.host}:${args.port}  ·  ${args.track}  ·  ${args.laps} laps  ·  ${args.rate} Hz  ·  ${args.driver}`,
+    `ROVIK simulator → ${args.host}:${args.port}  ·  ${args.track}  ·  ${args.laps} laps  ·  ${args.rate} Hz  ·  ${args.driver}`,
   );
   console.log("Synthetic telemetry. Not a recorded lap.\n");
 

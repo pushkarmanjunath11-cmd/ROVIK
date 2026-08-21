@@ -152,7 +152,7 @@ describe("lap data", () => {
     expect(lapDataLayoutSize(2023)).toBe(50);
   });
 
-  it("round-trips the fields APEXLAB consumes", () => {
+  it("round-trips the fields ROVIK consumes", () => {
     const buf = writeLapDataPacket(header(PACKET_ID.LAP_DATA), lap);
     const h = readHeader(buf)!;
     const l = parseLapData(h, buf)!;

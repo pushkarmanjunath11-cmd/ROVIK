@@ -9,7 +9,7 @@
 
 import { createSocket, type Socket } from "node:dgram";
 
-import { TRACKS_BY_ID, type LapTelemetry } from "@apexlab/telemetry-core";
+import { TRACKS_BY_ID, type LapTelemetry } from "@rovik/telemetry-core";
 import {
   PACKET_ID,
   writeCarStatusPacket,
@@ -19,7 +19,7 @@ import {
   writeMotionPacket,
   writeSessionPacket,
   type WriteHeader,
-} from "@apexlab/telemetry-f1";
+} from "@rovik/telemetry-f1";
 
 import { generateLap, DRIVER_PRESETS, type DriverProfile } from "./lapModel";
 
@@ -57,7 +57,7 @@ export class TelemetrySimulator {
 
   async run(): Promise<void> {
     const track = TRACKS_BY_ID.get(this.opts.trackId);
-    if (!track) throw new Error(`apexlab/sim: unknown track "${this.opts.trackId}"`);
+    if (!track) throw new Error(`rovik/sim: unknown track "${this.opts.trackId}"`);
 
     this.socket = createSocket("udp4");
     const sessionUid = BigInt(Date.now()) * 1000n + BigInt(Math.floor(Math.random() * 1000));
@@ -91,7 +91,7 @@ export class TelemetrySimulator {
         fuelKg: Math.max(2, 20 - lapNumber * 1.6),
         tyreWear: Math.min(0.9, lapNumber * 0.06),
       });
-      if (!lap) throw new Error("apexlab/sim: lap generation failed");
+      if (!lap) throw new Error("rovik/sim: lap generation failed");
 
       const tel = lap.telemetry;
       const tArr = tel.channels.t!;

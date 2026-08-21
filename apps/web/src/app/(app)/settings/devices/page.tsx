@@ -1,5 +1,5 @@
-import { listDevices } from "@apexlab/db";
-import { formatAgo } from "@apexlab/telemetry-core";
+import { listDevices } from "@rovik/db";
+import { formatAgo } from "@rovik/telemetry-core";
 import type { Metadata } from "next";
 
 import { DeviceList } from "@/components/app/DeviceList";
@@ -23,7 +23,7 @@ export default async function DevicesPage() {
         <p className="eyebrow">Settings</p>
         <h1 className="mt-1.5 text-2xl font-semibold tracking-tight text-ink-50">Devices</h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-400">
-          A device is a machine running the APEXLAB Bridge. It listens for the telemetry your
+          A device is a machine running the ROVIK Bridge. It listens for the telemetry your
           game broadcasts and forwards it to your account. Consoles cannot run software, so
           for PlayStation and Xbox the bridge runs on another machine on the same network and
           the game is pointed at it.

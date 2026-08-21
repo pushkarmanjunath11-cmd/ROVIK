@@ -25,7 +25,7 @@ export interface DeltaTrace {
 
 function commonGrid(a: LapTelemetry, b: LapTelemetry): number {
   if (Math.abs(a.gridStepM - b.gridStepM) > 1e-6) {
-    throw new Error("apexlab: laps are on different distance grids");
+    throw new Error("rovik: laps are on different distance grids");
   }
   return Math.min(a.sampleCount, b.sampleCount);
 }
@@ -34,7 +34,7 @@ export function deltaTrace(a: LapTelemetry, b: LapTelemetry): DeltaTrace {
   const n = commonGrid(a, b);
   const ta = a.channels.t;
   const tb = b.channels.t;
-  if (!ta || !tb) throw new Error("apexlab: laps must carry a time channel");
+  if (!ta || !tb) throw new Error("rovik: laps must carry a time channel");
 
   const values = new Float32Array(n);
   let worstLossM = 0;

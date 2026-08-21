@@ -1,5 +1,5 @@
 -- ============================================================================
--- APEXLAB 0003 — sessions, laps, sectors and telemetry storage
+-- ROVIK 0003 — sessions, laps, sectors and telemetry storage
 --
 -- Storage strategy (see docs/ARCHITECTURE.md §3.4):
 --   HOT   telemetry_frames   raw-ish live frames, daily partitions, 24h retention

@@ -23,8 +23,8 @@ export type OAuthProviderId = "google" | "discord";
 // Next's App Router only allows route files to export recognised handler names (GET,
 // POST, dynamic, ...), so these live here rather than in route.ts even though they are
 // conceptually route constants.
-export const OAUTH_STATE_COOKIE = "apexlab_oauth_state";
-export const OAUTH_VERIFIER_COOKIE = "apexlab_oauth_verifier";
+export const OAUTH_STATE_COOKIE = "rovik_oauth_state";
+export const OAUTH_VERIFIER_COOKIE = "rovik_oauth_verifier";
 
 export function isValidProvider(id: string): id is OAuthProviderId {
   return id === "google" || id === "discord";

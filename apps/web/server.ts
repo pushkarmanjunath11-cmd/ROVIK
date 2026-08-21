@@ -1,5 +1,5 @@
 /**
- * APEXLAB application server.
+ * ROVIK application server.
  *
  * Next.js on its own cannot own the HTTP `upgrade` event, and a telemetry platform needs
  * a persistent socket from the bridge. So the app boots through this small Node server:
@@ -17,8 +17,8 @@ import next from "next";
 import { WebSocketServer, type WebSocket } from "ws";
 
 import { telemetryHub } from "./src/lib/telemetry/hub";
-import type { BridgeToServer, ServerToBridge } from "@apexlab/telemetry-core";
-import type { DeviceAuth } from "@apexlab/db";
+import type { BridgeToServer, ServerToBridge } from "@rovik/telemetry-core";
+import type { DeviceAuth } from "@rovik/db";
 
 const dev = process.env.NODE_ENV !== "production";
 const hostname = process.env.HOST ?? "0.0.0.0";
@@ -52,7 +52,7 @@ const server = createServer((req: IncomingMessage, res: ServerResponse) => {
     res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
   }
   handle(req, res, parse(req.url ?? "/", true)).catch((err) => {
-    console.error("[apexlab] request failed", err);
+    console.error("[rovik] request failed", err);
     res.statusCode = 500;
     res.end("Internal Server Error");
   });
@@ -107,7 +107,7 @@ async function onBridgeConnection(ws: WebSocket): Promise<void> {
           if (msg.wireVersion !== WIRE_VERSION) {
             fail(
               "wire_version_mismatch" as never,
-              `This server speaks wire version ${WIRE_VERSION}; the bridge speaks ${msg.wireVersion}. Update the APEXLAB Bridge.`,
+              `This server speaks wire version ${WIRE_VERSION}; the bridge speaks ${msg.wireVersion}. Update the ROVIK Bridge.`,
             );
             return;
           }
@@ -130,7 +130,7 @@ async function onBridgeConnection(ws: WebSocket): Promise<void> {
             ...(rotated ? { rotatedToken: rotated } : {}),
           });
           send({ type: "config", sampleRateHz: 30, sendWorldPosition: true });
-          console.log(`[apexlab] bridge connected · device ${auth.device_id}`);
+          console.log(`[rovik] bridge connected · device ${auth.device_id}`);
           return;
         }
 
@@ -170,7 +170,7 @@ async function onBridgeConnection(ws: WebSocket): Promise<void> {
               send({ type: "ack", of: `lap:${result.lapId}` });
               if (!result.verified && result.failures.length) {
                 console.warn(
-                  `[apexlab] lap ${result.lapId} stored but not verified: ${result.failures.join(", ")}`,
+                  `[rovik] lap ${result.lapId} stored but not verified: ${result.failures.join(", ")}`,
                 );
               }
             }
@@ -199,7 +199,7 @@ async function onBridgeConnection(ws: WebSocket): Promise<void> {
             break;
         }
       } catch (err) {
-        console.error("[apexlab] bridge message failed", err);
+        console.error("[rovik] bridge message failed", err);
       }
     })();
   });
@@ -209,11 +209,11 @@ async function onBridgeConnection(ws: WebSocket): Promise<void> {
     if (conn) {
       connections.delete(conn);
       void telemetryHub.endSession(conn.auth.device_id);
-      console.log(`[apexlab] bridge disconnected · device ${conn.auth.device_id}`);
+      console.log(`[rovik] bridge disconnected · device ${conn.auth.device_id}`);
     }
   });
 
-  ws.on("error", (err) => console.error("[apexlab] bridge socket error", err));
+  ws.on("error", (err) => console.error("[rovik] bridge socket error", err));
 }
 
 // Reap sockets whose bridge has gone away without closing cleanly (laptop lid, Wi-Fi drop).
@@ -229,7 +229,7 @@ const reaper = setInterval(() => {
 }, 15_000);
 
 server.listen(port, hostname, () => {
-  console.log(`  APEXLAB ready on http://${hostname}:${port}`);
+  console.log(`  ROVIK ready on http://${hostname}:${port}`);
   console.log(`  Telemetry socket: ws://${hostname}:${port}/ws/telemetry`);
   if (!process.env.DATABASE_URL) {
     console.log("  No DATABASE_URL — running in Demo Mode. Visit /setup for instructions.");

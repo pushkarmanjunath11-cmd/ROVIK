@@ -1,5 +1,5 @@
-import { userSetupsForTrack } from "@apexlab/db";
-import { MAPPED_TRACK_IDS, TRACKS_BY_ID } from "@apexlab/telemetry-core";
+import { userSetupsForTrack } from "@rovik/db";
+import { MAPPED_TRACK_IDS, TRACKS_BY_ID } from "@rovik/telemetry-core";
 import { Lock } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -29,7 +29,7 @@ export default async function GaragePage({
           <EmptyState
             icon={<Lock className="size-8" />}
             title="The setup engine is part of Pro"
-            body="Enter your current setup and APEXLAB measures your telemetry against it — braking, balance and traction signatures the game itself doesn't surface — and recommends the smallest change that addresses what it finds."
+            body="Enter your current setup and ROVIK measures your telemetry against it — braking, balance and traction signatures the game itself doesn't surface — and recommends the smallest change that addresses what it finds."
             action={
               <Button asChild>
                 <Link href="/settings/billing">See plans</Link>
@@ -55,7 +55,7 @@ export default async function GaragePage({
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-400">
           The game does not expose your current setup over telemetry and accepts no setup
-          input back, so enter what you are running below. APEXLAB measures your own
+          input back, so enter what you are running below. ROVIK measures your own
           recorded laps on this circuit against it and recommends the smallest change that
           addresses what the telemetry actually shows.
         </p>

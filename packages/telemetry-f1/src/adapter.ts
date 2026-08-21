@@ -2,7 +2,7 @@
  * F1 24 / F1 25 game adapter.
  *
  * Turns raw datagrams into normalised `ParsedPacket`s. Everything version-specific in
- * APEXLAB lives behind this class.
+ * ROVIK lives behind this class.
  */
 
 import {
@@ -18,8 +18,8 @@ import {
   type TrackRef,
   type TyreCompound,
   type WeatherKind,
-} from "@apexlab/telemetry-core";
-import { TRACKS_BY_ID } from "@apexlab/telemetry-core";
+} from "@rovik/telemetry-core";
+import { TRACKS_BY_ID } from "@rovik/telemetry-core";
 
 import {
   parseCarStatus,
@@ -100,7 +100,7 @@ export class F1Adapter implements GameAdapter {
   }
 
   resolveCar(rawId: number): CarRef | null {
-    // The F1 titles expose a team id rather than a car id; APEXLAB stores a generic car
+    // The F1 titles expose a team id rather than a car id; ROVIK stores a generic car
     // per season because setup and performance are team-scoped in-game.
     return { id: `f1-team-${rawId}`, displayName: `Team ${rawId}` };
   }

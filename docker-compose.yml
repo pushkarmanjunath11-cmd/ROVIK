@@ -1,19 +1,19 @@
-name: apexlab
+name: rovik
 
 services:
   db:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: apexlab
-      POSTGRES_PASSWORD: apexlab
-      POSTGRES_DB: apexlab
+      POSTGRES_USER: rovik
+      POSTGRES_PASSWORD: rovik
+      POSTGRES_DB: rovik
     ports:
       - "5432:5432"
     volumes:
-      - apexlab_pg_data:/var/lib/postgresql/data
+      - rovik_pg_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U apexlab -d apexlab"]
+      test: ["CMD-SHELL", "pg_isready -U rovik -d rovik"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -31,7 +31,7 @@ services:
       # UDP telemetry from the bridge lands on the app process's own HTTP/WS port over
       # the ingest WebSocket, not a separate UDP port — nothing to publish here.
     environment:
-      DATABASE_URL: postgres://apexlab:apexlab@db:5432/apexlab
+      DATABASE_URL: postgres://rovik:rovik@db:5432/rovik
       SESSION_SECRET: "${SESSION_SECRET:?set SESSION_SECRET, e.g. openssl rand -base64 32}"
       HOST: 0.0.0.0
       PORT: 3000
@@ -45,7 +45,7 @@ services:
       DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET:-}
       APPLE_CLIENT_ID: ${APPLE_CLIENT_ID:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
-      APEXLAB_LLM_PHRASING: ${APEXLAB_LLM_PHRASING:-false}
+      ROVIK_LLM_PHRASING: ${ROVIK_LLM_PHRASING:-false}
 
 volumes:
-  apexlab_pg_data:
+  rovik_pg_data:

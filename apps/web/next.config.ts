@@ -7,10 +7,10 @@ import type { NextConfig } from "next";
  */
 const nextConfig: NextConfig = {
   transpilePackages: [
-    "@apexlab/telemetry-core",
-    "@apexlab/telemetry-f1",
-    "@apexlab/sim",
-    "@apexlab/db",
+    "@rovik/telemetry-core",
+    "@rovik/telemetry-f1",
+    "@rovik/sim",
+    "@rovik/db",
   ],
   output: "standalone",
   poweredByHeader: false,

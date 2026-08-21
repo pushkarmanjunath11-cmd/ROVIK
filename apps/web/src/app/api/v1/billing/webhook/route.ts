@@ -6,7 +6,7 @@ import {
   recordPayment,
   upsertSubscription,
   userIdForStripeCustomer,
-} from "@apexlab/db";
+} from "@rovik/db";
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 
@@ -56,7 +56,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
 
   if (!HANDLED_EVENTS.has(event.type)) {
-    // Acknowledged but not processed — Stripe sends many event types APEXLAB has no
+    // Acknowledged but not processed — Stripe sends many event types ROVIK has no
     // opinion on yet; a 2xx here just means "received", not "handled".
     return NextResponse.json({ received: true, handled: false });
   }
@@ -71,7 +71,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   try {
     await handleEvent(event);
   } catch (err) {
-    console.error("[apexlab] stripe webhook handler failed", event.type, err);
+    console.error("[rovik] stripe webhook handler failed", event.type, err);
     return NextResponse.json({ error: "handler_failed" }, { status: 500 });
   }
 
@@ -97,13 +97,13 @@ async function handleEvent(event: Stripe.Event): Promise<void> {
       const customerId = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
       const owner = await userIdForStripeCustomer(customerId);
       if (!owner) {
-        console.error("[apexlab] stripe webhook: unknown customer", customerId);
+        console.error("[rovik] stripe webhook: unknown customer", customerId);
         break;
       }
       const priceId = sub.items.data[0]?.price.id ?? null;
       const price = priceId ? await planPriceById(priceId) : null;
       if (!price) {
-        console.error("[apexlab] stripe webhook: subscription references an unknown price", priceId);
+        console.error("[rovik] stripe webhook: subscription references an unknown price", priceId);
         break;
       }
       await upsertSubscription({

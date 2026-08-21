@@ -1,4 +1,4 @@
-# APEXLAB — production image.
+# ROVIK — production image.
 #
 # The workspace packages ship TypeScript source rather than compiled output (see
 # apps/web/next.config.ts), and apps/web/server.ts is a custom Node entrypoint run via
@@ -39,4 +39,4 @@ EXPOSE 3000
 # Migrations are a separate, explicit step (`pnpm db:migrate`) run once against a fresh
 # database — see docs/DEPLOYMENT.md — not run automatically on container start, so scaling
 # to multiple replicas never races two containers migrating the same database at once.
-CMD ["pnpm", "--filter", "@apexlab/web", "start"]
+CMD ["pnpm", "--filter", "@rovik/web", "start"]

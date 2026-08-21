@@ -9,14 +9,14 @@ import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
   title: {
-    default: "APEXLAB — Turn every lap into data",
-    template: "%s · APEXLAB",
+    default: "ROVIK — Turn every lap into data",
+    template: "%s · ROVIK",
   },
   description:
     "Telemetry analytics built for drivers who want to find every tenth. Connect your game, record every lap, and see exactly where the time goes.",
-  applicationName: "APEXLAB",
+  applicationName: "ROVIK",
   openGraph: {
-    title: "APEXLAB — Turn every lap into data",
+    title: "ROVIK — Turn every lap into data",
     description:
       "Telemetry analytics built for drivers who want to find every tenth.",
     type: "website",

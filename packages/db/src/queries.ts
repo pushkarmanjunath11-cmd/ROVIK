@@ -13,7 +13,7 @@ import {
   packLap,
   unpackLap,
   type LapTelemetry,
-} from "@apexlab/telemetry-core";
+} from "@rovik/telemetry-core";
 
 import { one, sql, transaction, tryQuery } from "./client";
 
@@ -776,7 +776,7 @@ export async function createLeague(input: {
         throw err;
       }
     }
-    throw new Error("apexlab: could not allocate a unique invite code");
+    throw new Error("rovik: could not allocate a unique invite code");
   });
 }
 

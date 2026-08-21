@@ -1,4 +1,4 @@
-import { consumeRateLimit } from "@apexlab/db";
+import { consumeRateLimit } from "@rovik/db";
 import { NextResponse } from "next/server";
 import { gunzipSync } from "node:zlib";
 

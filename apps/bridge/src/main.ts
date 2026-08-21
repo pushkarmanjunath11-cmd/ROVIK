@@ -1,15 +1,15 @@
 #!/usr/bin/env tsx
 /**
- * APEXLAB Bridge — the local companion described in ARCHITECTURE §3.1/§3.3.
+ * ROVIK Bridge — the local companion described in ARCHITECTURE §3.1/§3.3.
  *
- *   GAME → UDP (LAN) → this process → WSS → APEXLAB → live dashboard
+ *   GAME → UDP (LAN) → this process → WSS → ROVIK → live dashboard
  *
  * Runs on a Windows/macOS/Linux machine on the same network as the game (a console cannot
  * run this itself). Listens for UDP telemetry, fingerprints the game, and forwards
- * normalised frames and completed laps to the paired APEXLAB account over a WebSocket.
+ * normalised frames and completed laps to the paired ROVIK account over a WebSocket.
  */
 
-import type { ResolvedSession, TelemetryFrame } from "@apexlab/telemetry-core";
+import type { ResolvedSession, TelemetryFrame } from "@rovik/telemetry-core";
 
 import { buildFrameBatch } from "./frameBatch";
 import { deviceKind, loadCredential, parseArgs, saveCredential, usage, type StoredCredential } from "./config";
@@ -40,7 +40,7 @@ async function resolveCredential(args: ReturnType<typeof parseArgs>): Promise<St
         server: args.server,
       };
       saveCredential(credential);
-      console.log(`Paired as "${claimed.displayName}". Credential saved to ~/.apexlab/bridge.json\n`);
+      console.log(`Paired as "${claimed.displayName}". Credential saved to ~/.rovik/bridge.json\n`);
       return credential;
     } catch (err) {
       if (err instanceof PairingError) {
@@ -55,8 +55,8 @@ async function resolveCredential(args: ReturnType<typeof parseArgs>): Promise<St
   if (!stored) {
     console.log(usage());
     console.error(
-      "No paired device found. Generate a pairing code from Settings → Devices in APEXLAB, then run:\n" +
-        "  apexlab-bridge --pair <CODE>\n",
+      "No paired device found. Generate a pairing code from Settings → Devices in ROVIK, then run:\n" +
+        "  rovik-bridge --pair <CODE>\n",
     );
     process.exit(1);
   }
@@ -140,7 +140,7 @@ async function main(): Promise<void> {
     events: {
       // The game's very first packet rarely carries session-scope facts (game, track,
       // weather) — those live in the SESSION packet, which the game sends only every 30th
-      // tick (see @apexlab/sim's udpSender). The wire protocol has exactly one message for
+      // tick (see @rovik/sim's udpSender). The wire protocol has exactly one message for
       // announcing a session and the server opens a database row from it, so sending it on
       // the first packet would permanently record gameId "unknown" / trackId null, and
       // there is no follow-up message to correct it. So: wait for the descriptor to
@@ -201,7 +201,7 @@ async function main(): Promise<void> {
 
   const statusTimer = setInterval(() => renderStatus(status), 1_000);
 
-  console.log(`APEXLAB Bridge — paired as "${credential.displayName}"`);
+  console.log(`ROVIK Bridge — paired as "${credential.displayName}"`);
   console.log(`Listening for UDP telemetry on 0.0.0.0:${args.udpPort}`);
   console.log(`Forwarding to ${credential.server || args.server}\n`);
 

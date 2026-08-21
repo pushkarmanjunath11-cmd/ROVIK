@@ -9,8 +9,8 @@
 
 import { createSocket, type Socket } from "node:dgram";
 
-import { detectAdapter, TelemetryResolver, type GameAdapter, type ResolverEvents } from "@apexlab/telemetry-core";
-import { registerF1Adapters } from "@apexlab/telemetry-f1";
+import { detectAdapter, TelemetryResolver, type GameAdapter, type ResolverEvents } from "@rovik/telemetry-core";
+import { registerF1Adapters } from "@rovik/telemetry-f1";
 
 registerF1Adapters();
 

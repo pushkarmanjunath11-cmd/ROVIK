@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * APEXLAB design system — primitives.
+ * ROVIK design system — primitives.
  *
  * Hand-built rather than pulled from a component library, so the visual language is
  * owned end to end. Every component is a thin wrapper over a native element with a

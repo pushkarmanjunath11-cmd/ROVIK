@@ -14,7 +14,7 @@ import {
   type CoachFinding,
   type CoachingBrief,
   type CoachStrength,
-} from "@apexlab/telemetry-core";
+} from "@rovik/telemetry-core";
 import { ArrowRight, Info, Target, TrendingDown, TrendingUp, Minus } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";

@@ -1,5 +1,5 @@
-import { formatLapTime, getTrackGeometry } from "@apexlab/telemetry-core";
-import { loadLapTelemetry, recentLaps, sessionLaps } from "@apexlab/db";
+import { formatLapTime, getTrackGeometry } from "@rovik/telemetry-core";
+import { loadLapTelemetry, recentLaps, sessionLaps } from "@rovik/db";
 import { Lock } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";

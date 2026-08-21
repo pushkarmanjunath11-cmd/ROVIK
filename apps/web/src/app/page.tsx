@@ -1,4 +1,4 @@
-import { planCatalogue } from "@apexlab/db";
+import { planCatalogue } from "@rovik/db";
 import {
   ArrowRight,
   Cable,
@@ -60,7 +60,7 @@ function Hero() {
               into data.
             </h1>
             <p className="mt-6 max-w-xl text-pretty text-lg leading-relaxed text-ink-400">
-              Telemetry analytics built for drivers who want to find every tenth. APEXLAB
+              Telemetry analytics built for drivers who want to find every tenth. ROVIK
               records every lap you drive, compares it against your best, and tells you the
               exact corner, the exact metre, and the exact input that cost you the time.
             </p>
@@ -114,7 +114,7 @@ function HowItWorks() {
     {
       icon: <Cable className="size-5" />,
       title: "Connect your device",
-      body: "Install the APEXLAB Bridge on any PC, Mac or Linux box on your network. Playing on PS5 or Xbox? Point the game's UDP telemetry at that machine — consoles can't run software, but they can send.",
+      body: "Install the ROVIK Bridge on any PC, Mac or Linux box on your network. Playing on PS5 or Xbox? Point the game's UDP telemetry at that machine — consoles can't run software, but they can send.",
     },
     {
       icon: <Radio className="size-5" />,
@@ -133,7 +133,7 @@ function HowItWorks() {
       <SectionHeading
         eyebrow="How it works"
         title="Three steps between your game and the answer"
-        body="Nothing to configure beyond a port number, and nothing scraped from anyone else's platform. APEXLAB reads the telemetry the game already broadcasts."
+        body="Nothing to configure beyond a port number, and nothing scraped from anyone else's platform. ROVIK reads the telemetry the game already broadcasts."
       />
       <div className="mt-12 grid gap-4 md:grid-cols-3">
         {steps.map((s, i) => (
@@ -191,7 +191,7 @@ function AnalysisSection() {
               </h3>
               <p className="mt-3 text-sm leading-relaxed text-ink-400">
                 The ideal lap is built from your own best sectors and your own best corners —
-                a bound you have already proven you can reach. APEXLAB shows you what it is
+                a bound you have already proven you can reach. ROVIK shows you what it is
                 worth and precisely where it comes from.
               </p>
             </div>
@@ -265,7 +265,7 @@ function EngineerSection() {
           <SectionHeading
             eyebrow="Race engineer"
             title="Advice with the measurement attached"
-            body="Every statement APEXLAB makes is computed from your telemetry and carries the numbers it used. If the data can't support a claim, the platform says so instead of guessing."
+            body="Every statement ROVIK makes is computed from your telemetry and carries the numbers it used. If the data can't support a claim, the platform says so instead of guessing."
             align="left"
           />
           <ul className="mt-8 space-y-3 text-sm text-ink-400">
@@ -452,7 +452,7 @@ function Pricing({
         <SectionHeading
           eyebrow="Pricing"
           title="Start free. Upgrade when you want the answers."
-          body="Every plan records telemetry. The paid tiers are about what APEXLAB does with it."
+          body="Every plan records telemetry. The paid tiers are about what ROVIK does with it."
         />
 
         <div className="mt-12 grid gap-4 lg:grid-cols-3">
@@ -558,7 +558,7 @@ function Faq() {
     },
     {
       q: "Is the coaching actually based on my data?",
-      a: "Yes, and this is the part we're strictest about. A deterministic analyser computes each finding from your telemetry and attaches the measurements. When there isn't enough data to support a claim, APEXLAB tells you that rather than filling the space with generic advice.",
+      a: "Yes, and this is the part we're strictest about. A deterministic analyser computes each finding from your telemetry and attaches the measurements. When there isn't enough data to support a claim, ROVIK tells you that rather than filling the space with generic advice.",
     },
     {
       q: "Can I try it without a game?",

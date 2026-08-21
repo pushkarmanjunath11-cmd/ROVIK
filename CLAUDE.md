@@ -1,11 +1,11 @@
-﻿# APEXLAB — context for Claude Code
+﻿# ROVIK — context for Claude Code
 
 Read this before doing anything. It is the handoff from the session that built the project.
 
 ## What this is
 
 A commercial-grade telemetry analytics platform for F1 game drivers. Original brand
-(APEXLAB), original design system, original architecture. The product answers one question
+(ROVIK), original design system, original architecture. The product answers one question
 better than anything else: **"Where exactly am I losing time, and what should I do
 differently on my next lap?"**
 

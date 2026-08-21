@@ -1,4 +1,4 @@
-import { isDatabaseConfigured } from "@apexlab/db";
+import { isDatabaseConfigured } from "@rovik/db";
 import Link from "next/link";
 import type { Metadata } from "next";
 

@@ -1,5 +1,5 @@
-import { formatLapTime, formatSectorTime, MAPPED_TRACK_IDS, TRACKS_BY_ID } from "@apexlab/telemetry-core";
-import { leaderboard } from "@apexlab/db";
+import { formatLapTime, formatSectorTime, MAPPED_TRACK_IDS, TRACKS_BY_ID } from "@rovik/telemetry-core";
+import { leaderboard } from "@rovik/db";
 import type { Metadata } from "next";
 
 import { LeaderboardFilterBar } from "@/components/app/LeaderboardFilterBar";
@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = { title: "Leaderboards" };
 export const dynamic = "force-dynamic";
 
-const GAME_ID = "f1-25"; // the only title APEXLAB parses today — see telemetry-f1
+const GAME_ID = "f1-25"; // the only title ROVIK parses today — see telemetry-f1
 
 export default async function LeaderboardsPage({
   searchParams,

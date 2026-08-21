@@ -1,4 +1,4 @@
-import { health } from "@apexlab/db";
+import { health } from "@rovik/db";
 import { NextResponse } from "next/server";
 
 import { telemetryHub } from "@/lib/telemetry/hub";
@@ -15,7 +15,7 @@ export async function GET(): Promise<NextResponse> {
   return NextResponse.json(
     {
       status: db.configured && !db.reachable ? "degraded" : "ok",
-      version: process.env.APEXLAB_VERSION ?? "dev",
+      version: process.env.ROVIK_VERSION ?? "dev",
       uptimeSeconds: Math.round(process.uptime()),
       database: db,
       ingest: telemetryHub.stats(),

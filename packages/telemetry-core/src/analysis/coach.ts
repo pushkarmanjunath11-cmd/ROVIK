@@ -1,5 +1,5 @@
 /**
- * APEXLAB Race Engineer — session-level coaching.
+ * ROVIK Race Engineer — session-level coaching.
  *
  * `insights.ts` answers "what went wrong on *this lap*". That is necessary but not
  * sufficient: a driver who is told fifteen different things across eight laps has been
@@ -21,7 +21,7 @@
  *      are named. Partly because it is true and useful, and partly because a coach that
  *      only ever lists faults stops being read.
  *
- * Like every other analysis path in APEXLAB, nothing here is generated: each item carries
+ * Like every other analysis path in ROVIK, nothing here is generated: each item carries
  * the measurements it was derived from, and when the data cannot support a conclusion the
  * brief says so instead of producing filler.
  */
@@ -207,7 +207,7 @@ export function buildCoachingBrief(input: CoachInput): CoachingBrief {
     lapTimeSpreadMs: null,
     headline: "Not enough telemetry data to make a reliable recommendation.",
     summary:
-      "APEXLAB will not guess. Once there is enough data to measure a difference, the brief appears here with the numbers behind it.",
+      "ROVIK will not guess. Once there is enough data to measure a difference, the brief appears here with the numbers behind it.",
     insufficientData: true,
     reasons: why,
   });
@@ -384,7 +384,7 @@ export function buildCoachingBrief(input: CoachInput): CoachingBrief {
     : "Nothing on this session stands out as a repeatable loss";
 
   const summary = focus
-    ? `Across ${lapsAnalysed} lap${lapsAnalysed === 1 ? "" : "s"} at ${input.trackName}, APEXLAB measured ${fmt(totalRecoverableMs)} a lap available against your own best. The largest single piece of it is ${CATEGORY_LABEL[focus.category]} at ${focus.segmentLabel}${focus.occurrences > 1 ? `, which appeared on ${focus.occurrences} of ${lapsAnalysed} laps` : ""}.`
+    ? `Across ${lapsAnalysed} lap${lapsAnalysed === 1 ? "" : "s"} at ${input.trackName}, ROVIK measured ${fmt(totalRecoverableMs)} a lap available against your own best. The largest single piece of it is ${CATEGORY_LABEL[focus.category]} at ${focus.segmentLabel}${focus.occurrences > 1 ? `, which appeared on ${focus.occurrences} of ${lapsAnalysed} laps` : ""}.`
     : `Across ${lapsAnalysed} lap${lapsAnalysed === 1 ? "" : "s"} at ${input.trackName}, no corner cost more than ${fmt(MIN_CLUSTER_MS)} consistently against your own best. At this point consistency and tyre management are worth more than chasing individual corners.`;
 
   return {

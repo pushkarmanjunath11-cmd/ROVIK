@@ -1,7 +1,7 @@
 #!/usr/bin/env tsx
 /**
  * Drops and rebuilds the public schema. Refuses to run against anything that does not
- * look like a development database unless APEXLAB_ALLOW_RESET=yes-i-am-sure.
+ * look like a development database unless ROVIK_ALLOW_RESET=yes-i-am-sure.
  */
 import { closePool, databaseUrl, sql } from "../client";
 import { migrate } from "../migrate";
@@ -13,9 +13,9 @@ if (!url) {
   process.exit(1);
 }
 const looksLocal = /localhost|127\.0\.0\.1|@db[:/]|_dev|_test/.test(url);
-if (!looksLocal && process.env.APEXLAB_ALLOW_RESET !== "yes-i-am-sure") {
+if (!looksLocal && process.env.ROVIK_ALLOW_RESET !== "yes-i-am-sure") {
   console.error("  Refusing to reset a database that does not look local.");
-  console.error("  Set APEXLAB_ALLOW_RESET=yes-i-am-sure to override.");
+  console.error("  Set ROVIK_ALLOW_RESET=yes-i-am-sure to override.");
   process.exit(1);
 }
 

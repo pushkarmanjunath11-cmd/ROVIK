@@ -5,13 +5,13 @@ import {
   formatRelativeTime,
   getTrackGeometry,
   TRACKS_BY_ID,
-} from "@apexlab/telemetry-core";
+} from "@rovik/telemetry-core";
 import {
   loadLapTelemetry,
   personalBest,
   recentLaps,
   recentSessions,
-} from "@apexlab/db";
+} from "@rovik/db";
 import { ArrowRight, Cable } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -133,7 +133,7 @@ export default async function DashboardPage() {
           <EmptyState
             icon={<Cable className="size-8" />}
             title="No telemetry yet"
-            body="Connect a device and drive a lap. APEXLAB starts analysing the moment the first packet arrives — there is nothing else to configure."
+            body="Connect a device and drive a lap. ROVIK starts analysing the moment the first packet arrives — there is nothing else to configure."
             action={
               <div className="flex flex-wrap justify-center gap-2">
                 <Button asChild>

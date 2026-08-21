@@ -5,11 +5,11 @@ import { claimPairingCode, PairingError, toHttpBase } from "./pairing";
 describe("toHttpBase", () => {
   it("maps ws:// to http:// and wss:// to https://", () => {
     expect(toHttpBase("ws://localhost:3000")).toBe("http://localhost:3000");
-    expect(toHttpBase("wss://app.apexlab.example")).toBe("https://app.apexlab.example");
+    expect(toHttpBase("wss://app.rovik.example")).toBe("https://app.rovik.example");
   });
 
   it("leaves an already-http(s) URL unchanged", () => {
-    expect(toHttpBase("https://app.apexlab.example")).toBe("https://app.apexlab.example");
+    expect(toHttpBase("https://app.rovik.example")).toBe("https://app.rovik.example");
   });
 });
 

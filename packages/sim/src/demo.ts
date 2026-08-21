@@ -10,7 +10,7 @@
  * appears on a leaderboard.
  */
 
-import type { LapTelemetry } from "@apexlab/telemetry-core";
+import type { LapTelemetry } from "@rovik/telemetry-core";
 
 import { DRIVER_PRESETS, generateLap, type DriverProfile } from "./lapModel";
 

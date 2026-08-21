@@ -1,4 +1,4 @@
-import { consumeRateLimit } from "@apexlab/db";
+import { consumeRateLimit } from "@rovik/db";
 import { cookies, headers } from "next/headers";
 import { NextResponse } from "next/server";
 import { randomBytes } from "node:crypto";

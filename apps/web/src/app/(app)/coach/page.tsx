@@ -1,5 +1,5 @@
-import { formatLapTime, formatRelativeTime, TRACKS_BY_ID } from "@apexlab/telemetry-core";
-import { recentSessions } from "@apexlab/db";
+import { formatLapTime, formatRelativeTime, TRACKS_BY_ID } from "@rovik/telemetry-core";
+import { recentSessions } from "@rovik/db";
 import { Lock } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -71,7 +71,7 @@ export default async function CoachPage({
         <h1 className="mt-1.5 text-2xl font-semibold tracking-tight text-ink-50">AI Coach</h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-400">
           Every statement below is computed from your telemetry and carries the measurements
-          behind it. Where the data cannot support a conclusion, APEXLAB says so rather than
+          behind it. Where the data cannot support a conclusion, ROVIK says so rather than
           filling the space.
         </p>
       </header>

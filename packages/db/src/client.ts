@@ -30,7 +30,7 @@ export function getPool(): Pool | null {
     if (!warned) {
       warned = true;
       console.warn(
-        "[apexlab/db] DATABASE_URL is not set. The app will run in Demo Mode; " +
+        "[rovik/db] DATABASE_URL is not set. The app will run in Demo Mode; " +
           "authentication, telemetry ingestion and persistence are disabled.",
       );
     }
@@ -45,7 +45,7 @@ export function getPool(): Pool | null {
       ssl: process.env.DATABASE_SSL === "true" ? { rejectUnauthorized: false } : undefined,
     });
     pool.on("error", (err) => {
-      console.error("[apexlab/db] idle client error", err);
+      console.error("[rovik/db] idle client error", err);
     });
   }
   return pool;
@@ -58,7 +58,7 @@ export class DatabaseUnavailableError extends Error {
   }
 }
 
-/** Parameterised query. String interpolation into SQL is never used anywhere in APEXLAB. */
+/** Parameterised query. String interpolation into SQL is never used anywhere in ROVIK. */
 export async function sql<T extends QueryResultRow = QueryResultRow>(
   text: string,
   params: readonly unknown[] = [],
@@ -86,7 +86,7 @@ export async function tryQuery<T extends QueryResultRow = QueryResultRow>(
   try {
     return await sql<T>(text, params);
   } catch (err) {
-    console.error("[apexlab/db] query failed", { text: text.slice(0, 120), err });
+    console.error("[rovik/db] query failed", { text: text.slice(0, 120), err });
     return null;
   }
 }

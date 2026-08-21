@@ -53,11 +53,11 @@ Absolute rules:
 - If you cannot say it without adding information, repeat the supplied sentence unchanged.`;
 
 function isEnabled(): boolean {
-  return process.env.APEXLAB_LLM_PHRASING === "true" && !!process.env.ANTHROPIC_API_KEY;
+  return process.env.ROVIK_LLM_PHRASING === "true" && !!process.env.ANTHROPIC_API_KEY;
 }
 
 export function phrasingStatus(): { enabled: boolean; reason: string } {
-  if (process.env.APEXLAB_LLM_PHRASING !== "true") {
+  if (process.env.ROVIK_LLM_PHRASING !== "true") {
     return {
       enabled: false,
       reason:
@@ -87,7 +87,7 @@ export async function rephrase(req: PhrasingRequest): Promise<PhrasingResult> {
     return { text: req.fallback, rephrased: false, reason: "disabled", model: null, tokensUsed: null };
   }
 
-  const model = process.env.APEXLAB_LLM_MODEL ?? "claude-3-5-haiku-latest";
+  const model = process.env.ROVIK_LLM_MODEL ?? "claude-3-5-haiku-latest";
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 6_000);
 

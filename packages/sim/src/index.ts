@@ -1,7 +1,7 @@
 /**
- * @apexlab/sim — synthetic telemetry.
+ * @rovik/sim — synthetic telemetry.
  *
- * The browser-safe entry point. `@apexlab/sim/udp` additionally pulls in node:dgram and
+ * The browser-safe entry point. `@rovik/sim/udp` additionally pulls in node:dgram and
  * must only be imported from the bridge, the CLI or server-side code.
  */
 export * from "./lapModel";

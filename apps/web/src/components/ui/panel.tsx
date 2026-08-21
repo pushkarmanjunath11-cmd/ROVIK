@@ -1,5 +1,5 @@
 /**
- * APEXLAB design system — surfaces and data display.
+ * ROVIK design system — surfaces and data display.
  *
  * `Panel` is the one container in the product. Everything sits in one, and panels do
  * not nest more than one level deep — a rule that keeps the interface reading as an

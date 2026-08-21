@@ -4,8 +4,8 @@ import {
   formatLapTime,
   formatSectorTime,
   TRACKS_BY_ID,
-} from "@apexlab/telemetry-core";
-import { DEMO_TRACK_IDS, getDemoSession } from "@apexlab/sim";
+} from "@rovik/telemetry-core";
+import { DEMO_TRACK_IDS, getDemoSession } from "@rovik/sim";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";

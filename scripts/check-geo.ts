@@ -1,4 +1,4 @@
-import { getTrackGeometry, TRACKS_BY_ID, MAPPED_TRACK_IDS } from "@apexlab/telemetry-core";
+import { getTrackGeometry, TRACKS_BY_ID, MAPPED_TRACK_IDS } from "@rovik/telemetry-core";
 for (const id of MAPPED_TRACK_IDS) {
   const g = getTrackGeometry(id)!;
   const n = g.x.length;

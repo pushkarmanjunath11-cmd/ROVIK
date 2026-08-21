@@ -2,13 +2,13 @@ import {
   formatLapTime,
   getTrackGeometry,
   TRACKS_BY_ID,
-} from "@apexlab/telemetry-core";
+} from "@rovik/telemetry-core";
 import {
   lapById,
   loadLapTelemetry,
   personalBest,
   sessionLaps,
-} from "@apexlab/db";
+} from "@rovik/db";
 import { ChevronLeft, Lock } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";

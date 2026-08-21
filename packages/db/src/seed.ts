@@ -1,7 +1,7 @@
 /**
  * Reference-data seed.
  *
- * Circuits, corner maps and car catalogue are generated from `@apexlab/telemetry-core`
+ * Circuits, corner maps and car catalogue are generated from `@rovik/telemetry-core`
  * rather than duplicated as SQL, so the geometry the analysis engine uses and the
  * segments stored in the database can never drift apart.
  *
@@ -11,11 +11,11 @@
 import {
   getTrackGeometry,
   TRACKS,
-} from "@apexlab/telemetry-core";
+} from "@rovik/telemetry-core";
 
 import { transaction } from "./client";
 
-/** Codemasters raw track ids → APEXLAB ids, for the games we support. */
+/** Codemasters raw track ids → ROVIK ids, for the games we support. */
 const RAW_TRACK_IDS: Record<string, number> = {
   melbourne: 0, shanghai: 2, bahrain: 3, barcelona: 4, monaco: 5, montreal: 6,
   silverstone: 7, hungaroring: 9, spa: 10, monza: 11, singapore: 12, suzuka: 13,
@@ -101,7 +101,7 @@ const PLANS = [
 ];
 
 const ACHIEVEMENTS = [
-  { id: "first-lap", name: "Installation lap", description: "Record your first lap on APEXLAB.", tier: "bronze", criteria: { laps: 1 } },
+  { id: "first-lap", name: "Installation lap", description: "Record your first lap on ROVIK.", tier: "bronze", criteria: { laps: 1 } },
   { id: "hundred-laps", name: "Race distance", description: "Record 100 valid laps.", tier: "silver", criteria: { validLaps: 100 } },
   { id: "clean-session", name: "Clean sheet", description: "Complete a session of 10+ laps with none invalidated.", tier: "silver", criteria: { cleanSessionLaps: 10 } },
   { id: "metronome", name: "Metronome", description: "Ten consecutive laps within 0.4s of each other.", tier: "gold", criteria: { consecutiveWithinMs: 400, count: 10 } },
@@ -202,7 +202,7 @@ export async function seed(): Promise<SeedResult> {
       );
       carCount++;
     }
-    // The games expose a team id; APEXLAB stores one car per team so setups and
+    // The games expose a team id; ROVIK stores one car per team so setups and
     // performance can be compared like-for-like.
     for (let teamId = 0; teamId < 11; teamId++) {
       await c.query(

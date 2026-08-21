@@ -8,16 +8,16 @@ importers:
 
   .:
     devDependencies:
-      '@apexlab/db':
+      '@rovik/db':
         specifier: workspace:*
         version: link:packages/db
-      '@apexlab/sim':
+      '@rovik/sim':
         specifier: workspace:*
         version: link:packages/sim
-      '@apexlab/telemetry-core':
+      '@rovik/telemetry-core':
         specifier: workspace:*
         version: link:packages/telemetry-core
-      '@apexlab/telemetry-f1':
+      '@rovik/telemetry-f1':
         specifier: workspace:*
         version: link:packages/telemetry-f1
       '@types/node':
@@ -35,10 +35,10 @@ importers:
 
   apps/bridge:
     dependencies:
-      '@apexlab/telemetry-core':
+      '@rovik/telemetry-core':
         specifier: workspace:*
         version: link:../../packages/telemetry-core
-      '@apexlab/telemetry-f1':
+      '@rovik/telemetry-f1':
         specifier: workspace:*
         version: link:../../packages/telemetry-f1
       ws:
@@ -60,18 +60,6 @@ importers:
 
   apps/web:
     dependencies:
-      '@apexlab/db':
-        specifier: workspace:*
-        version: link:../../packages/db
-      '@apexlab/sim':
-        specifier: workspace:*
-        version: link:../../packages/sim
-      '@apexlab/telemetry-core':
-        specifier: workspace:*
-        version: link:../../packages/telemetry-core
-      '@apexlab/telemetry-f1':
-        specifier: workspace:*
-        version: link:../../packages/telemetry-f1
       '@radix-ui/react-dialog':
         specifier: ^1.1.4
         version: 1.1.23(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -99,6 +87,18 @@ importers:
       '@radix-ui/react-tooltip':
         specifier: ^1.1.6
         version: 1.2.16(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@rovik/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      '@rovik/sim':
+        specifier: workspace:*
+        version: link:../../packages/sim
+      '@rovik/telemetry-core':
+        specifier: workspace:*
+        version: link:../../packages/telemetry-core
+      '@rovik/telemetry-f1':
+        specifier: workspace:*
+        version: link:../../packages/telemetry-f1
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -184,7 +184,7 @@ importers:
 
   packages/db:
     dependencies:
-      '@apexlab/telemetry-core':
+      '@rovik/telemetry-core':
         specifier: workspace:*
         version: link:../telemetry-core
       pg:
@@ -203,10 +203,10 @@ importers:
 
   packages/sim:
     dependencies:
-      '@apexlab/telemetry-core':
+      '@rovik/telemetry-core':
         specifier: workspace:*
         version: link:../telemetry-core
-      '@apexlab/telemetry-f1':
+      '@rovik/telemetry-f1':
         specifier: workspace:*
         version: link:../telemetry-f1
     devDependencies:
@@ -228,7 +228,7 @@ importers:
 
   packages/telemetry-f1:
     dependencies:
-      '@apexlab/telemetry-core':
+      '@rovik/telemetry-core':
         specifier: workspace:*
         version: link:../telemetry-core
     devDependencies:

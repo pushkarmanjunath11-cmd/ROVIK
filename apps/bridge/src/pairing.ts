@@ -4,7 +4,7 @@
  * The bridge exchanges a short-lived, single-use pairing code (issued from
  * Settings → Devices, typed in by the user) for a long-lived device token, by calling the
  * same `/api/v1/devices/pair/claim` endpoint the rest of the platform uses. This is the
- * only HTTP the bridge ever makes to APEXLAB; everything else is the WSS telemetry socket.
+ * only HTTP the bridge ever makes to ROVIK; everything else is the WSS telemetry socket.
  */
 
 import { BRIDGE_VERSION, WIRE_VERSION, type DeviceKind } from "./config";
@@ -47,7 +47,7 @@ export async function claimPairingCode(input: {
     });
   } catch (err) {
     throw new PairingError(
-      `Could not reach ${url} — check --server and that APEXLAB is running. (${(err as Error).message})`,
+      `Could not reach ${url} — check --server and that ROVIK is running. (${(err as Error).message})`,
     );
   }
 

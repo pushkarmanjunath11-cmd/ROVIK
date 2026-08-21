@@ -6,7 +6,7 @@
  * bare "ERROR", always what/why/how).
  */
 
-import { formatDelta, formatGear, formatLapTime, formatSpeed, TRACKS_BY_ID } from "@apexlab/telemetry-core";
+import { formatDelta, formatGear, formatLapTime, formatSpeed, TRACKS_BY_ID } from "@rovik/telemetry-core";
 import { Gauge, Radio } from "lucide-react";
 import * as React from "react";
 

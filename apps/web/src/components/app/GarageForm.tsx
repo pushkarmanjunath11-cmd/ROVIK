@@ -8,7 +8,7 @@
  * same min/max/step/unit the input accepts, so the two can never drift apart.
  */
 
-import { PARAM_RANGES, type SetupParam, type SetupRecommendation } from "@apexlab/telemetry-core";
+import { PARAM_RANGES, type SetupParam, type SetupRecommendation } from "@rovik/telemetry-core";
 import { useRouter } from "next/navigation";
 import { useActionState } from "react";
 import * as React from "react";

@@ -1,5 +1,5 @@
 /**
- * APEXLAB Driver Score.
+ * ROVIK Driver Score.
  *
  * An original six-axis rating. Design constraints that shaped it:
  *

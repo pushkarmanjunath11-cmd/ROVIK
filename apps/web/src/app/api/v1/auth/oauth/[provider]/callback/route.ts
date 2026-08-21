@@ -1,4 +1,4 @@
-import { createUserWithProfile, findUserByEmail, usernameAvailable } from "@apexlab/db";
+import { createUserWithProfile, findUserByEmail, usernameAvailable } from "@rovik/db";
 import { cookies, headers } from "next/headers";
 import { NextResponse } from "next/server";
 
@@ -54,7 +54,7 @@ export async function GET(
   try {
     profile = await fetchOAuthProfile(validation.provider, { code: validation.code, redirectUri, codeVerifier });
   } catch (err) {
-    console.error("[apexlab] oauth callback failed", provider, err);
+    console.error("[rovik] oauth callback failed", provider, err);
     return NextResponse.redirect(`${origin}/login?error=oauth_failed`);
   }
 

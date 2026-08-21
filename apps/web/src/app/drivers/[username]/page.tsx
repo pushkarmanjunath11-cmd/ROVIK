@@ -1,5 +1,5 @@
-import { getProfileByUsername, publicBestLaps, publicProfileStats } from "@apexlab/db";
-import { formatLapTime, formatRelativeTime } from "@apexlab/telemetry-core";
+import { getProfileByUsername, publicBestLaps, publicProfileStats } from "@rovik/db";
+import { formatLapTime, formatRelativeTime } from "@rovik/telemetry-core";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -18,7 +18,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { username } = await params;
   const profile = await getProfileByUsername(username).catch(() => null);
-  return { title: profile ? `${profile.display_name} · APEXLAB` : "Driver not found" };
+  return { title: profile ? `${profile.display_name} · ROVIK` : "Driver not found" };
 }
 
 /**
@@ -108,7 +108,7 @@ export default async function DriverProfilePage({
         <p className="mt-6 text-center text-xs text-ink-600">
           Want a page like this?{" "}
           <Link href="/signup" className="text-amber-400 underline-offset-4 hover:underline">
-            Create your own APEXLAB account
+            Create your own ROVIK account
           </Link>
           .
         </p>

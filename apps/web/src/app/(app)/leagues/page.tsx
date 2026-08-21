@@ -1,4 +1,4 @@
-import { listUserLeagues } from "@apexlab/db";
+import { listUserLeagues } from "@rovik/db";
 import { Users } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";

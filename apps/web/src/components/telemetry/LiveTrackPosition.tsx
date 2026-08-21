@@ -10,7 +10,7 @@
  * at `lapDistancePct` along it. No licensed circuit artwork, same as everywhere else.
  */
 
-import { getTrackGeometry } from "@apexlab/telemetry-core";
+import { getTrackGeometry } from "@rovik/telemetry-core";
 import * as React from "react";
 
 import { cn } from "@/lib/utils";

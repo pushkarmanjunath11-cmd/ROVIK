@@ -1,5 +1,5 @@
 -- ============================================================================
--- APEXLAB 0001 — identity, accounts, devices
+-- ROVIK 0001 — identity, accounts, devices
 -- ============================================================================
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
@@ -94,7 +94,7 @@ CREATE TABLE profiles (
 CREATE INDEX profiles_rating_idx ON profiles (driver_rating DESC NULLS LAST);
 
 -- -------------------------------------------------------------- devices ----
--- A "device" is a machine running the APEXLAB bridge, not the console itself.
+-- A "device" is a machine running the ROVIK bridge, not the console itself.
 CREATE TABLE devices (
   id               UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id          UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,

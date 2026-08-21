@@ -1,5 +1,5 @@
 -- ============================================================================
--- APEXLAB 0007 — operations: error tracking, ingest metrics, admin views
+-- ROVIK 0007 — operations: error tracking, ingest metrics, admin views
 -- ============================================================================
 
 CREATE TABLE error_events (

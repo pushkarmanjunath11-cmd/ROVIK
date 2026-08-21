@@ -2,7 +2,7 @@
 
 /**
  * Setup engine wiring: save the driver's current setup, then run the deterministic
- * analyser in `@apexlab/telemetry-core/analysis/setup` against their own recorded laps
+ * analyser in `@rovik/telemetry-core/analysis/setup` against their own recorded laps
  * on that circuit.
  *
  * The game exposes no way to read a driver's current setup over telemetry (the F1 UDP
@@ -19,7 +19,7 @@ import {
   saveSetup,
   saveSetupRecommendation,
   validLapsForTrack,
-} from "@apexlab/db";
+} from "@rovik/db";
 import {
   getTrackGeometry,
   PARAM_RANGES,
@@ -28,7 +28,7 @@ import {
   type SetupParam,
   type SetupRecommendation,
   type SetupValues,
-} from "@apexlab/telemetry-core";
+} from "@rovik/telemetry-core";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
@@ -80,7 +80,7 @@ export async function analyseSetupAction(
   const segments = getTrackGeometry(trackId)?.segments ?? [];
   if (segments.length === 0) {
     return {
-      error: "APEXLAB has no corner map for this circuit yet, so the setup engine cannot attribute anything to a segment.",
+      error: "ROVIK has no corner map for this circuit yet, so the setup engine cannot attribute anything to a segment.",
       recommendation: null,
     };
   }

@@ -11,9 +11,9 @@ describe("requestOrigin", () => {
 
   it("prefers the Origin header when present", () => {
     const req = request("http://0.0.0.0:3000/api/v1/billing/checkout", {
-      origin: "https://app.apexlab.example",
+      origin: "https://app.rovik.example",
     });
-    expect(requestOrigin(req)).toBe("https://app.apexlab.example");
+    expect(requestOrigin(req)).toBe("https://app.rovik.example");
   });
 
   it("falls back to the Host header, not the request URL's own origin — the actual bug", () => {
@@ -29,23 +29,23 @@ describe("requestOrigin", () => {
   it("prefers X-Forwarded-Host over Host, for behind a reverse proxy", () => {
     const req = request("http://0.0.0.0:3000/x", {
       host: "0.0.0.0:3000",
-      "x-forwarded-host": "app.apexlab.example",
+      "x-forwarded-host": "app.rovik.example",
     });
-    expect(requestOrigin(req)).toBe("http://app.apexlab.example");
+    expect(requestOrigin(req)).toBe("http://app.rovik.example");
   });
 
   it("uses https when X-Forwarded-Proto says so", () => {
     const req = request("http://0.0.0.0:3000/x", {
-      host: "app.apexlab.example",
+      host: "app.rovik.example",
       "x-forwarded-proto": "https",
     });
-    expect(requestOrigin(req)).toBe("https://app.apexlab.example");
+    expect(requestOrigin(req)).toBe("https://app.rovik.example");
   });
 
   it("defaults to https in production when no proto header is present", () => {
     vi.stubEnv("NODE_ENV", "production");
-    const req = request("http://0.0.0.0:3000/x", { host: "app.apexlab.example" });
-    expect(requestOrigin(req)).toBe("https://app.apexlab.example");
+    const req = request("http://0.0.0.0:3000/x", { host: "app.rovik.example" });
+    expect(requestOrigin(req)).toBe("https://app.rovik.example");
   });
 
   it("defaults to http outside production", () => {

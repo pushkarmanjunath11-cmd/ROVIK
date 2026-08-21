@@ -1,4 +1,4 @@
-import type { LiveFramePayload } from "@apexlab/telemetry-core";
+import type { LiveFramePayload } from "@rovik/telemetry-core";
 
 import { getCurrentUser } from "@/lib/auth/session";
 import { telemetryHub } from "@/lib/telemetry/hub";

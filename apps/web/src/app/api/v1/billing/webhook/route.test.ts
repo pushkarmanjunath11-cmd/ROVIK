@@ -11,7 +11,7 @@ const db = vi.hoisted(() => ({
   userIdForStripeCustomer: vi.fn(async () => null as { user_id: string } | null),
 }));
 
-vi.mock("@apexlab/db", () => db);
+vi.mock("@rovik/db", () => db);
 
 const WEBHOOK_SECRET = "whsec_test_secret";
 

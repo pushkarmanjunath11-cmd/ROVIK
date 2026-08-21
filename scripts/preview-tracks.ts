@@ -1,5 +1,5 @@
 import { writeFileSync } from "node:fs";
-import { getTrackGeometry, MAPPED_TRACK_IDS, TRACKS_BY_ID } from "@apexlab/telemetry-core";
+import { getTrackGeometry, MAPPED_TRACK_IDS, TRACKS_BY_ID } from "@rovik/telemetry-core";
 
 const cells = MAPPED_TRACK_IDS.map((id) => {
   const g = getTrackGeometry(id)!;

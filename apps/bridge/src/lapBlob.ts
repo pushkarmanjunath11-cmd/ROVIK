@@ -5,7 +5,7 @@
  * decodes with a direct `unpackLap` call.
  */
 
-import { packLap, type LapTelemetry } from "@apexlab/telemetry-core";
+import { packLap, type LapTelemetry } from "@rovik/telemetry-core";
 
 export function encodeLapBlob(lap: LapTelemetry): string {
   return Buffer.from(packLap(lap)).toString("base64");

@@ -2,7 +2,7 @@
  * Track geometry model.
  *
  * A circuit is described as a chain of straights and constant-radius arcs. From that
- * single description APEXLAB derives everything it needs:
+ * single description ROVIK derives everything it needs:
  *
  *   • the centreline polyline, for the track map
  *   • corner start / apex / exit distances, for segment-level loss attribution

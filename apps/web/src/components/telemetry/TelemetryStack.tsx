@@ -23,7 +23,7 @@ import {
   formatGear,
   type LapChannel,
   type LapTelemetry,
-} from "@apexlab/telemetry-core";
+} from "@rovik/telemetry-core";
 import * as React from "react";
 
 import {

@@ -1,7 +1,7 @@
 /**
  * Test fixture: deterministic laps with a known, deliberate difference.
  *
- * Deliberately *not* built on `@apexlab/sim` — that package depends on this one, and a
+ * Deliberately *not* built on `@rovik/sim` — that package depends on this one, and a
  * test fixture that reaches back across a dependency edge is a trap waiting to spring.
  * More importantly, the coach's tests need laps whose differences are known exactly, so
  * this builds a compact speed profile directly: corners are taken at their geometric apex

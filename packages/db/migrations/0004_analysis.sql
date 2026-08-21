@@ -1,5 +1,5 @@
 -- ============================================================================
--- APEXLAB 0004 — analysis, scoring, race engineer, setups, races
+-- ROVIK 0004 — analysis, scoring, race engineer, setups, races
 -- ============================================================================
 
 CREATE TYPE insight_severity AS ENUM ('info', 'opportunity', 'warning');

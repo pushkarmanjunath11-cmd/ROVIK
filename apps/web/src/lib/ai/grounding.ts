@@ -1,7 +1,7 @@
 /**
  * Grounding guard.
  *
- * APEXLAB may optionally use a language model to *rephrase* a finding. It is never used to
+ * ROVIK may optionally use a language model to *rephrase* a finding. It is never used to
  * derive one. That distinction is only meaningful if it is enforced, so every piece of
  * generated prose passes through this module before a user sees it.
  *
@@ -111,7 +111,7 @@ export function checkGrounding(
 }
 
 /**
- * Additional content checks. A rephrasing must not introduce a claim about data APEXLAB
+ * Additional content checks. A rephrasing must not introduce a claim about data ROVIK
  * does not have — tyre slip angle, downforce, competitor behaviour and so on are outside
  * what the telemetry stream contains, and a confident sentence about them is a fabrication
  * even when it contains no numbers.

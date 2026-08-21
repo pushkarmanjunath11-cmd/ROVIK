@@ -1,4 +1,4 @@
-import { consumePairingCode, consumeRateLimit } from "@apexlab/db";
+import { consumePairingCode, consumeRateLimit } from "@rovik/db";
 import { createHash, randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";

@@ -1,4 +1,4 @@
-import { customerForUser } from "@apexlab/db";
+import { customerForUser } from "@rovik/db";
 import { NextResponse } from "next/server";
 
 import { getCurrentUser } from "@/lib/auth/session";
@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
  * POST /api/v1/billing/portal
  *
  * Hands the driver to Stripe's own hosted portal to change plan, update a card or cancel —
- * APEXLAB never touches card details itself (ARCHITECTURE §5 applies the same "never see
+ * ROVIK never touches card details itself (ARCHITECTURE §5 applies the same "never see
  * the credential" principle here as it does to device pairing).
  */
 export async function POST(request: Request): Promise<NextResponse> {

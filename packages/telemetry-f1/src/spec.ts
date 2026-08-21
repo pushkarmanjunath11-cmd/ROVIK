@@ -74,7 +74,7 @@ export const TRAILER_BYTES: Partial<Record<PacketId, number>> = {
   [PACKET_ID.CAR_STATUS]: 0,
 };
 
-/** Codemasters track ids → APEXLAB canonical track ids. */
+/** Codemasters track ids → ROVIK canonical track ids. */
 export const TRACK_IDS: Readonly<Record<number, string>> = {
   0: "melbourne",
   1: "paul-ricard",
@@ -111,7 +111,7 @@ export const TRACK_IDS: Readonly<Record<number, string>> = {
   32: "losail",
 };
 
-/** Session type → APEXLAB session kind. */
+/** Session type → ROVIK session kind. */
 export const SESSION_KINDS: Readonly<Record<number, string>> = {
   0: "unknown",
   1: "practice",

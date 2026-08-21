@@ -1,7 +1,7 @@
 /**
  * Bridge ⇄ server wire protocol.
  *
- * Shared by `@apexlab/bridge` and the ingest endpoint so the two cannot drift. Control
+ * Shared by `@rovik/bridge` and the ingest endpoint so the two cannot drift. Control
  * messages are JSON; telemetry frames are sent as a compact binary payload because at
  * 60 Hz the JSON overhead is the dominant cost.
  *
@@ -128,14 +128,14 @@ export interface UnpackedFrames {
 
 export function unpackFrames(bytes: Uint8Array): UnpackedFrames {
   const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  if (dv.getUint8(0) !== WIRE_MSG_FRAMES) throw new Error("apexlab: unknown wire message");
+  if (dv.getUint8(0) !== WIRE_MSG_FRAMES) throw new Error("rovik: unknown wire message");
   const count = dv.getUint16(1, true);
   const c = dv.getUint8(3);
   const channels: WireChannel[] = [];
   for (let i = 0; i < c; i++) {
     const idx = bytes[4 + i]!;
     const ch = WIRE_CHANNELS[idx];
-    if (!ch) throw new Error(`apexlab: unknown wire channel id ${idx}`);
+    if (!ch) throw new Error(`rovik: unknown wire channel id ${idx}`);
     channels.push(ch);
   }
   let off = 4 + c;

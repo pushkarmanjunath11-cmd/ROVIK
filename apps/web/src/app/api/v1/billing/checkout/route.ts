@@ -1,4 +1,4 @@
-import { consumeRateLimit, customerForUser, linkStripeCustomer, planPriceById } from "@apexlab/db";
+import { consumeRateLimit, customerForUser, linkStripeCustomer, planPriceById } from "@rovik/db";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
@@ -15,7 +15,7 @@ const bodySchema = z.object({ priceId: z.string().min(1) });
  *
  * Creates a Stripe Checkout session for one of the catalogue's real prices — the price id
  * is looked up in `plan_prices` before it is ever handed to Stripe, so a request cannot
- * check out against a price APEXLAB does not itself list (ARCHITECTURE §9: no price is
+ * check out against a price ROVIK does not itself list (ARCHITECTURE §9: no price is
  * hard-coded, and equally none is trusted from the client unchecked).
  */
 export async function POST(request: Request): Promise<NextResponse> {
@@ -59,7 +59,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   } else {
     const customer = await stripe().customers.create({
       email: user.email,
-      metadata: { apexlabUserId: user.id },
+      metadata: { rovikUserId: user.id },
     });
     await linkStripeCustomer({
       userId: user.id,
@@ -76,7 +76,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     success_url: `${origin}/settings/billing?checkout=success`,
     cancel_url: `${origin}/settings/billing?checkout=cancelled`,
     client_reference_id: user.id,
-    subscription_data: { metadata: { apexlabUserId: user.id } },
+    subscription_data: { metadata: { rovikUserId: user.id } },
   });
 
   if (!session.url) {

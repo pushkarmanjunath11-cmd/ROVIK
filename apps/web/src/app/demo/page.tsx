@@ -1,5 +1,5 @@
-import { formatLapTime, TRACKS_BY_ID } from "@apexlab/telemetry-core";
-import { listDemoSessions } from "@apexlab/sim";
+import { formatLapTime, TRACKS_BY_ID } from "@rovik/telemetry-core";
+import { listDemoSessions } from "@rovik/sim";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -12,7 +12,7 @@ import { Badge, Button } from "@/components/ui/primitives";
 export const metadata: Metadata = {
   title: "Demo mode",
   description:
-    "Explore APEXLAB on synthetic telemetry — the full analysis platform, no game required.",
+    "Explore ROVIK on synthetic telemetry — the full analysis platform, no game required.",
 };
 
 export const dynamic = "force-static";
@@ -29,7 +29,7 @@ export default function DemoIndex() {
           The whole platform, on laps we generated for you
         </h1>
         <p className="mt-4 max-w-2xl text-pretty leading-relaxed text-ink-400">
-          Each session below was produced by the APEXLAB lap simulator — a forward/backward
+          Each session below was produced by the ROVIK lap simulator — a forward/backward
           speed-profile solver over the circuit&apos;s curvature, with realistic driver error
           layered on top. The analysis you see runs through exactly the same engine that
           analyses recorded telemetry.

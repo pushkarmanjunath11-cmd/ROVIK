@@ -1,7 +1,7 @@
-# APEXLAB — System Architecture
+# ROVIK — System Architecture
 
 > **Find every tenth.**
-> APEXLAB is a telemetry analytics platform for F1 game drivers. It answers one question
+> ROVIK is a telemetry analytics platform for F1 game drivers. It answers one question
 > better than anything else: *"Where exactly am I losing time, and what should I do
 > differently on my next lap?"*
 
@@ -11,7 +11,7 @@ Version 1.0 · Status: foundation implemented · Owner: Platform
 
 ## 1. Executive summary
 
-APEXLAB ingests UDP telemetry emitted by the F1 game titles, normalises it into a
+ROVIK ingests UDP telemetry emitted by the F1 game titles, normalises it into a
 game-agnostic schema, stores it efficiently, and turns it into corner-by-corner
 time-loss attribution, driver scoring, and grounded coaching advice.
 
@@ -23,7 +23,7 @@ Node process.
 
 ```
 ┌──────────────┐   UDP :20777    ┌────────────────────┐   WSS   ┌─────────────────────────────┐
-│  F1 25 GAME  │ ──────────────► │  APEXLAB BRIDGE    │ ──────► │  APEXLAB (Next.js, Node)    │
+│  F1 25 GAME  │ ──────────────► │  ROVIK BRIDGE    │ ──────► │  ROVIK (Next.js, Node)    │
 │  PC/PS5/XBOX │  (LAN, plain)   │  Node/Tauri, local │  (mTLS  │  ┌───────────────────────┐  │
 └──────────────┘                 │  device token auth │   opt)  │  │ /api/v1 REST          │  │
                                  └────────────────────┘         │  │ /ws/telemetry (ws)    │  │
@@ -55,19 +55,19 @@ Node process.
 |---|---|---|
 | App | Next.js 15 (App Router), React 19, TypeScript strict | One codebase for marketing site, product UI, REST API and WS server. |
 | Runtime | Node 22, **custom `server.ts`** wrapping the Next handler | Required to own the HTTP `upgrade` event for WebSockets. See §4. |
-| Styling | Tailwind CSS v4 + APEXLAB token layer | Tokens are CSS custom properties, so React Native and the bridge can reuse the same palette. |
+| Styling | Tailwind CSS v4 + ROVIK token layer | Tokens are CSS custom properties, so React Native and the bridge can reuse the same palette. |
 | Components | Hand-built primitives in the shadcn/ui idiom (Radix + CVA) | Owned source, no black-box dependency, matches the "original design system" requirement. |
 | Charts | **Custom canvas renderer** for telemetry; Recharts only for low-density product charts | A 90-second lap at 60 Hz across 9 channels is ~48 000 points. DOM/SVG cannot do that at 60 fps. |
 | Data | PostgreSQL 16, `pg` + hand-written SQL and migrations | Telemetry needs partitioning, `BRIN` indexes and `BYTEA` blobs — all of which ORMs obscure. |
 | Auth | Auth.js v5 (credentials + Google + Discord + Apple) with a Postgres adapter | Sessions are database-backed JWT-free cookies; passwords are Argon2id. |
 | Payments | Stripe, plan catalogue in the database | No price is hard-coded anywhere; see §9. |
-| Bridge | Node/TypeScript daemon (`@apexlab/bridge`), Tauri shell planned | Ships today as a runnable CLI; the Tauri wrapper is a thin UI over the same core. |
+| Bridge | Node/TypeScript daemon (`@rovik/bridge`), Tauri shell planned | Ships today as a runnable CLI; the Tauri wrapper is a thin UI over the same core. |
 | Mobile | Expo / React Native (planned, tokens + API contract ready) | The REST + SSE contract is already mobile-shaped. |
 
 ### Package layout
 
 ```
-apexlab/
+rovik/
 ├─ apps/
 │  ├─ web/                 Next.js app — UI, REST, WS, analysis, billing
 │  └─ bridge/              Local companion: UDP listener → secure forwarder
@@ -161,7 +161,7 @@ cheap.
 
 ### 3.5 AI must not be allowed to invent telemetry
 
-Language models hallucinate numbers. Every coaching claim in APEXLAB is produced by a
+Language models hallucinate numbers. Every coaching claim in ROVIK is produced by a
 **deterministic analyser** in `telemetry-core` that emits typed `Insight` objects carrying
 their own evidence (channel, distance range, measured values, confidence). The LLM's only
 job is optional phrasing of an insight that already exists, and it is given the numbers —

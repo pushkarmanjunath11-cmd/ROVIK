@@ -1,5 +1,5 @@
 -- ============================================================================
--- APEXLAB 0006 — plans, entitlements, subscriptions, payments
+-- ROVIK 0006 — plans, entitlements, subscriptions, payments
 --
 -- No price, plan name or limit is hard-coded in application code. Feature gates
 -- read `plan_entitlements`, never a plan slug.

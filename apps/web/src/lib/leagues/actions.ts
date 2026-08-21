@@ -7,8 +7,8 @@ import {
   joinLeagueByInviteCode,
   leagueBySlug,
   listLeagueRounds,
-} from "@apexlab/db";
-import { MAPPED_TRACK_IDS } from "@apexlab/telemetry-core";
+} from "@rovik/db";
+import { MAPPED_TRACK_IDS } from "@rovik/telemetry-core";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";

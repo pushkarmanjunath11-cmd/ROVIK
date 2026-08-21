@@ -11,7 +11,7 @@
 import { WebSocket } from "ws";
 
 import { BRIDGE_VERSION, WIRE_VERSION, saveCredential, type StoredCredential } from "./config";
-import type { BridgeToServer, ServerToBridge } from "@apexlab/telemetry-core";
+import type { BridgeToServer, ServerToBridge } from "@rovik/telemetry-core";
 
 export type ConnectionState =
   | "connecting"

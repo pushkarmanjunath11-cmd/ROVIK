@@ -27,7 +27,7 @@ import {
   rotateDeviceToken,
   touchDevice,
   type DeviceAuth,
-} from "@apexlab/db";
+} from "@rovik/db";
 import {
   computeStandingDelta,
   isDnfStatus,
@@ -42,7 +42,7 @@ import {
   type LiveFramePayload,
   type RaceResultData,
   type WireChannel,
-} from "@apexlab/telemetry-core";
+} from "@rovik/telemetry-core";
 import { createHash, randomBytes } from "node:crypto";
 
 export interface LiveState {
@@ -386,7 +386,7 @@ class Hub {
       pitStops: input.result.numPitStops,
       penaltiesMs: Math.round(input.result.penaltiesTimeSec * 1000),
       dnf,
-    }).catch((err) => console.error("[apexlab] failed to store race result", err));
+    }).catch((err) => console.error("[rovik] failed to store race result", err));
 
     if (!state.trackId) return;
     const rounds = await incompleteLeagueRoundsForTrack(
@@ -398,7 +398,7 @@ class Hub {
     for (const round of rounds) {
       const delta = computeStandingDelta(input.result, round.points_system);
       await applyStandingDelta({ leagueId: round.league_id, userId: state.userId, ...delta }).catch(
-        (err) => console.error("[apexlab] failed to apply standing delta", err),
+        (err) => console.error("[rovik] failed to apply standing delta", err),
       );
       await completeLeagueRound(round.id).catch(() => {});
     }
@@ -446,8 +446,8 @@ class Hub {
  * Pinning the instance globally is what makes them the same hub. (It also survives dev-mode
  * module reloading, which would otherwise drop every live session on the first file save.)
  */
-const globalForHub = globalThis as unknown as { __apexlabHub?: Hub };
-export const telemetryHub: Hub = globalForHub.__apexlabHub ?? new Hub();
-globalForHub.__apexlabHub = telemetryHub;
+const globalForHub = globalThis as unknown as { __rovikHub?: Hub };
+export const telemetryHub: Hub = globalForHub.__rovikHub ?? new Hub();
+globalForHub.__rovikHub = telemetryHub;
 
 export type { Hub };

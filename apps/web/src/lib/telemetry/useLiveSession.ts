@@ -16,7 +16,7 @@
 
 import * as React from "react";
 
-import type { LiveFramePayload } from "@apexlab/telemetry-core";
+import type { LiveFramePayload } from "@rovik/telemetry-core";
 
 export type LiveConnectionState = "connecting" | "open" | "reconnecting" | "closed";
 

@@ -15,7 +15,7 @@ import {
   computeDriverScore,
   analyseLap,
   MAPPED_TRACK_IDS,
-} from "@apexlab/telemetry-core";
+} from "@rovik/telemetry-core";
 
 import { DRIVER_PRESETS, generateLap } from "./lapModel";
 import { getDemoSession } from "./demo";

@@ -12,10 +12,10 @@ import {
   type Entitlements,
   type ProfileRow,
   type UserRow,
-} from "@apexlab/db";
+} from "@rovik/db";
 import { cookies } from "next/headers";
 
-export const SESSION_COOKIE = "apexlab_session";
+export const SESSION_COOKIE = "rovik_session";
 const SESSION_TTL_DAYS = 30;
 
 export function hashToken(token: string): Buffer {

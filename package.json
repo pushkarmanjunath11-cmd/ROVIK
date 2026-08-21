@@ -1,34 +1,34 @@
 {
-  "name": "apexlab",
+  "name": "rovik",
   "private": true,
   "version": "0.1.0",
-  "description": "APEXLAB \u2014 telemetry analytics for F1 game drivers",
+  "description": "ROVIK \u2014 telemetry analytics for F1 game drivers",
   "packageManager": "pnpm@9.12.0",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "dev": "pnpm --filter @apexlab/web dev",
-    "build": "pnpm -r --filter './packages/**' build && pnpm --filter @apexlab/web build",
-    "start": "pnpm --filter @apexlab/web start",
+    "dev": "pnpm --filter @rovik/web dev",
+    "build": "pnpm -r --filter './packages/**' build && pnpm --filter @rovik/web build",
+    "start": "pnpm --filter @rovik/web start",
     "typecheck": "pnpm -r typecheck",
     "test": "vitest run",
     "test:watch": "vitest",
-    "lint": "pnpm --filter @apexlab/web lint",
+    "lint": "pnpm --filter @rovik/web lint",
     "db:migrate": "tsx packages/db/src/cli/migrate.ts",
     "db:seed": "tsx packages/db/src/cli/seed.ts",
     "db:reset": "tsx packages/db/src/cli/reset.ts",
-    "sim": "pnpm --filter @apexlab/sim start",
-    "bridge": "pnpm --filter @apexlab/bridge start"
+    "sim": "pnpm --filter @rovik/sim start",
+    "bridge": "pnpm --filter @rovik/bridge start"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2",
     "vitest": "^2.1.8",
-    "@apexlab/telemetry-core": "workspace:*",
-    "@apexlab/telemetry-f1": "workspace:*",
-    "@apexlab/sim": "workspace:*",
-    "@apexlab/db": "workspace:*"
+    "@rovik/telemetry-core": "workspace:*",
+    "@rovik/telemetry-f1": "workspace:*",
+    "@rovik/sim": "workspace:*",
+    "@rovik/db": "workspace:*"
   }
 }

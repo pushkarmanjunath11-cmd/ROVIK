@@ -121,7 +121,7 @@ export function PairDeviceCard() {
           <TabsContent value="pc" className="mt-4 space-y-3 text-sm leading-relaxed text-ink-400">
             <ol className="list-decimal space-y-2 pl-5">
               <li>
-                Install the bridge: <code className="rounded bg-graphite-800 px-1.5 py-0.5 font-mono text-xs text-amber-300">npx @apexlab/bridge</code>
+                Install the bridge: <code className="rounded bg-graphite-800 px-1.5 py-0.5 font-mono text-xs text-amber-300">npx @rovik/bridge</code>
               </li>
               <li>Generate a pairing code above and enter it when the bridge asks.</li>
               <li>

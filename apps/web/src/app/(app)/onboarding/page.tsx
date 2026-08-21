@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Welcome" };
 export const dynamic = "force-dynamic";
 
 /**
- * Landed on straight after signup. Real next steps, not a fake progress wizard — APEXLAB
+ * Landed on straight after signup. Real next steps, not a fake progress wizard — ROVIK
  * has exactly two useful next actions for a brand-new account (connect real telemetry, or
  * look around with the simulator), so that is exactly what this page offers.
  */
@@ -26,7 +26,7 @@ export default async function OnboardingPage() {
           You&apos;re in, {name}.
         </h1>
         <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-ink-400">
-          APEXLAB works from telemetry your game sends it — nothing shows up until it has
+          ROVIK works from telemetry your game sends it — nothing shows up until it has
           some. Two ways to get started:
         </p>
       </div>
@@ -37,7 +37,7 @@ export default async function OnboardingPage() {
             <Cable className="size-6 text-amber-400" />
             <h2 className="text-sm font-semibold text-ink-50">Connect your device</h2>
             <p className="text-xs leading-relaxed text-ink-500">
-              Run the APEXLAB Bridge on the machine your game is on (or on the same network,
+              Run the ROVIK Bridge on the machine your game is on (or on the same network,
               for console), pair it with a code, and your next session appears here live.
             </p>
             <Button asChild size="sm" className="w-full">

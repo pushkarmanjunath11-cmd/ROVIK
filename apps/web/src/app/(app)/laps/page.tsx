@@ -1,5 +1,5 @@
-import { formatDelta, formatLapTime, formatRelativeTime, formatSectorTime } from "@apexlab/telemetry-core";
-import { recentLaps } from "@apexlab/db";
+import { formatDelta, formatLapTime, formatRelativeTime, formatSectorTime } from "@rovik/telemetry-core";
+import { recentLaps } from "@rovik/db";
 import Link from "next/link";
 import type { Metadata } from "next";
 
@@ -29,7 +29,7 @@ export default async function LapsPage() {
         <p className="eyebrow">History</p>
         <h1 className="mt-1.5 text-2xl font-semibold tracking-tight text-ink-50">Laps</h1>
         <p className="mt-2 text-sm text-ink-400">
-          Every lap APEXLAB has recorded for you. Delta is measured against your own best on
+          Every lap ROVIK has recorded for you. Delta is measured against your own best on
           that circuit.
         </p>
       </header>

@@ -1,4 +1,4 @@
-import { isDatabaseConfigured, listDevices, liveSessionFor } from "@apexlab/db";
+import { isDatabaseConfigured, listDevices, liveSessionFor } from "@rovik/db";
 import { redirect } from "next/navigation";
 
 import { AppShell, type ShellDeviceState } from "@/components/app/AppShell";

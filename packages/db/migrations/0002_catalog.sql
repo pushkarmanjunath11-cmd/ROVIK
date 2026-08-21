@@ -1,5 +1,5 @@
 -- ============================================================================
--- APEXLAB 0002 — game / track / car catalogue
+-- ROVIK 0002 — game / track / car catalogue
 -- Reference data. Owned by the platform, editable from the admin dashboard.
 -- ============================================================================
 

@@ -1,5 +1,5 @@
 /**
- * The APEXLAB Race Engineer — deterministic core.
+ * The ROVIK Race Engineer — deterministic core.
  *
  * This module produces every coaching statement the product makes. It is *not* a
  * language model. Each rule measures a specific quantity, compares it against the

@@ -18,7 +18,7 @@ import {
   TRACKS_BY_ID,
   type LapChannel,
   type LapTelemetry,
-} from "@apexlab/telemetry-core";
+} from "@rovik/telemetry-core";
 
 // ---------------------------------------------------------------- car model --
 /**

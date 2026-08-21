@@ -87,7 +87,7 @@ export function AppShell({
       {/* --------------------------------------------------------- rail -- */}
       <aside className="sticky top-0 hidden h-dvh flex-col border-r border-[var(--hairline)] bg-graphite-900 lg:flex">
         <div className="px-5 py-5">
-          <Link href="/dashboard" aria-label="APEXLAB dashboard">
+          <Link href="/dashboard" aria-label="ROVIK dashboard">
             <Wordmark size="sm" />
           </Link>
         </div>
@@ -164,7 +164,7 @@ export function AppShell({
       {/* ------------------------------------------------------- content -- */}
       <div className="flex min-w-0 flex-col">
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b border-[var(--hairline)] bg-graphite-950/85 px-4 backdrop-blur-xl lg:px-6">
-          <Link href="/dashboard" className="lg:hidden" aria-label="APEXLAB dashboard">
+          <Link href="/dashboard" className="lg:hidden" aria-label="ROVIK dashboard">
             <Wordmark size="sm" />
           </Link>
 

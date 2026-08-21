@@ -291,10 +291,10 @@ export interface SessionInput {
 /**
  * Only the leading, version-stable prefix is written; the remainder is zero-filled to
  * the published packet size. The parser reads only that prefix, so a round trip is exact
- * for every field APEXLAB consumes.
+ * for every field ROVIK consumes.
  */
 export function writeSessionPacket(h: WriteHeader, s: SessionInput): Uint8Array {
-  const size = 753; // F1 24 PacketSessionData; trailing bytes are unread by APEXLAB
+  const size = 753; // F1 24 PacketSessionData; trailing bytes are unread by ROVIK
   const w = new Writer(size);
   writeHeader(w, { ...h, packetId: PACKET_ID.SESSION });
   w.offset = HEADER_SIZE;

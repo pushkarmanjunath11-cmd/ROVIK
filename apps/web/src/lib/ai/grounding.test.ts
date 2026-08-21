@@ -45,7 +45,7 @@ describe("checkGrounding", () => {
 });
 
 describe("checkClaims", () => {
-  it("rejects a forbidden claim about data APEXLAB does not have", () => {
+  it("rejects a forbidden claim about data ROVIK does not have", () => {
     const result = checkClaims("Your tyre pressures were too low through that sector.");
     expect(result.ok).toBe(false);
     expect(result.matched.length).toBeGreaterThan(0);

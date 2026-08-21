@@ -1,5 +1,5 @@
-import { activeSubscriptionForUser, planCatalogue } from "@apexlab/db";
-import { formatRelativeTime } from "@apexlab/telemetry-core";
+import { activeSubscriptionForUser, planCatalogue } from "@rovik/db";
+import { formatRelativeTime } from "@rovik/telemetry-core";
 import type { Metadata } from "next";
 
 import { ManageSubscriptionButton, UpgradeButton } from "@/components/app/BillingActions";

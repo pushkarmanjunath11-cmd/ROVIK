@@ -1,5 +1,5 @@
-import { generateLap, DRIVER_PRESETS } from "@apexlab/sim";
-import { formatLapTime, MAPPED_TRACK_IDS, getTrackGeometry } from "@apexlab/telemetry-core";
+import { generateLap, DRIVER_PRESETS } from "@rovik/sim";
+import { formatLapTime, MAPPED_TRACK_IDS, getTrackGeometry } from "@rovik/telemetry-core";
 
 for (const t of MAPPED_TRACK_IDS) {
   const geo = getTrackGeometry(t)!;

@@ -1,5 +1,5 @@
-import { adminOverview, health, recentErrors } from "@apexlab/db";
-import { formatBytes, formatRelativeTime } from "@apexlab/telemetry-core";
+import { adminOverview, health, recentErrors } from "@rovik/db";
+import { formatBytes, formatRelativeTime } from "@rovik/telemetry-core";
 import { ShieldAlert } from "lucide-react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";

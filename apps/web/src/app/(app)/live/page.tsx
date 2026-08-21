@@ -1,4 +1,4 @@
-import { listDevices, liveSessionFor } from "@apexlab/db";
+import { listDevices, liveSessionFor } from "@rovik/db";
 import { Cable, Radio } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -35,7 +35,7 @@ export default async function LivePage() {
           <EmptyState
             icon={<Cable className="size-8" />}
             title="No device connected"
-            body="A live session needs the APEXLAB Bridge running on a machine on the same network as your game, forwarding telemetry. Pair one from Settings → Devices, then start a session."
+            body="A live session needs the ROVIK Bridge running on a machine on the same network as your game, forwarding telemetry. Pair one from Settings → Devices, then start a session."
             action={
               <Button asChild>
                 <Link href="/settings/devices">Connect a device</Link>

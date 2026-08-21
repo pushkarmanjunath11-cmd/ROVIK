@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { EMPTY_FLAGS, unpackFrames, type TelemetryFrame } from "@apexlab/telemetry-core";
+import { EMPTY_FLAGS, unpackFrames, type TelemetryFrame } from "@rovik/telemetry-core";
 import { buildFrameBatch, LIVE_WIRE_CHANNELS } from "./frameBatch";
 
 function frame(overrides: Partial<TelemetryFrame> = {}): TelemetryFrame {

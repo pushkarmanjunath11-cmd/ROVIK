@@ -1,5 +1,5 @@
 {
-  "name": "@apexlab/sim",
+  "name": "@rovik/sim",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -9,15 +9,15 @@
     ".": "./src/index.ts",
     "./udp": "./src/udpSender.ts"
   },
-  "bin": { "apexlab-sim": "./src/cli.ts" },
+  "bin": { "rovik-sim": "./src/cli.ts" },
   "scripts": {
     "start": "tsx src/cli.ts",
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit"
   },
   "dependencies": {
-    "@apexlab/telemetry-core": "workspace:*",
-    "@apexlab/telemetry-f1": "workspace:*"
+    "@rovik/telemetry-core": "workspace:*",
+    "@rovik/telemetry-f1": "workspace:*"
   },
   "devDependencies": { "typescript": "^5.7.2", "tsx": "^4.19.2", "@types/node": "^22.10.2" }
 }

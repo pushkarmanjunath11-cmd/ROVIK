@@ -11,7 +11,7 @@
 
 ```bash
 git clone <repo>
-cd apexlab
+cd rovik
 pnpm install
 ```
 
@@ -37,7 +37,7 @@ Fill in `DATABASE_URL`. The fastest way to get one locally is the Postgres servi
 
 ```bash
 docker compose up -d db
-# DATABASE_URL=postgres://apexlab:apexlab@localhost:5432/apexlab — already the default
+# DATABASE_URL=postgres://rovik:rovik@localhost:5432/rovik — already the default
 # in .env.example
 ```
 

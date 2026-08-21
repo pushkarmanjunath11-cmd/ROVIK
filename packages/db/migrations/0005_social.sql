@@ -1,5 +1,5 @@
 -- ============================================================================
--- APEXLAB 0005 — leagues, teams, social graph, achievements, notifications
+-- ROVIK 0005 — leagues, teams, social graph, achievements, notifications
 -- ============================================================================
 
 CREATE TYPE league_role   AS ENUM ('owner', 'admin', 'member');

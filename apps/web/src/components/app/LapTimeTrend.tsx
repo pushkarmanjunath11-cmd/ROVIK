@@ -14,7 +14,7 @@
  *  • recessive grid, tabular numerals, crosshair tooltip
  */
 
-import { formatLapTime } from "@apexlab/telemetry-core";
+import { formatLapTime } from "@rovik/telemetry-core";
 import * as React from "react";
 import {
   CartesianGrid,

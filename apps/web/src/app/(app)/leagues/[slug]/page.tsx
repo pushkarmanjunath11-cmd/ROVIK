@@ -4,8 +4,8 @@ import {
   leagueStandings,
   listLeagueMembers,
   listLeagueRounds,
-} from "@apexlab/db";
-import { formatRelativeTime, MAPPED_TRACK_IDS, TRACKS_BY_ID } from "@apexlab/telemetry-core";
+} from "@rovik/db";
+import { formatRelativeTime, MAPPED_TRACK_IDS, TRACKS_BY_ID } from "@rovik/telemetry-core";
 import { ChevronLeft, Lock } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";

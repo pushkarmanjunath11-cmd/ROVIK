@@ -15,7 +15,7 @@ export const BRIDGE_VERSION = "0.1.0";
 export const WIRE_VERSION = 1;
 
 export interface BridgeArgs {
-  /** Base URL of the APEXLAB server, e.g. https://app.apexlab.example. */
+  /** Base URL of the ROVIK server, e.g. https://app.rovik.example. */
   server: string;
   /** UDP port to listen for game telemetry on. */
   udpPort: number;
@@ -31,7 +31,7 @@ function defaultDeviceName(): string {
 
 export function parseArgs(argv: string[]): BridgeArgs {
   const out: BridgeArgs = {
-    server: process.env.APEXLAB_SERVER ?? "ws://localhost:3000",
+    server: process.env.ROVIK_SERVER ?? "ws://localhost:3000",
     udpPort: 20777,
     pair: null,
     deviceName: defaultDeviceName(),
@@ -68,12 +68,12 @@ export function parseArgs(argv: string[]): BridgeArgs {
 
 export function usage(): string {
   return `
-APEXLAB Bridge — forwards game telemetry from this LAN to your APEXLAB account.
+ROVIK Bridge — forwards game telemetry from this LAN to your ROVIK account.
 
-  apexlab-bridge --pair ABCD1234        Claim a pairing code (from Settings → Devices)
-  apexlab-bridge                        Run using the previously paired device
+  rovik-bridge --pair ABCD1234        Claim a pairing code (from Settings → Devices)
+  rovik-bridge                        Run using the previously paired device
 
-  --server <url>       APEXLAB server, ws:// or wss://    (default ws://localhost:3000)
+  --server <url>       ROVIK server, ws:// or wss://    (default ws://localhost:3000)
   --udp-port <n>       UDP port to listen on               (default 20777)
   --pair <code>        8-character pairing code
   --device-name <name> Label shown in Settings → Devices    (default "${defaultDeviceName()}")
@@ -102,7 +102,7 @@ interface StoredCredential {
 }
 
 function credentialPath(): string {
-  return join(homedir(), ".apexlab", "bridge.json");
+  return join(homedir(), ".rovik", "bridge.json");
 }
 
 export function loadCredential(): StoredCredential | null {
@@ -117,7 +117,7 @@ export function loadCredential(): StoredCredential | null {
 }
 
 export function saveCredential(cred: StoredCredential): void {
-  const dir = join(homedir(), ".apexlab");
+  const dir = join(homedir(), ".rovik");
   mkdirSync(dir, { recursive: true });
   writeFileSync(credentialPath(), JSON.stringify(cred, null, 2), {
     encoding: "utf-8",

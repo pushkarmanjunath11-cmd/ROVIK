@@ -396,7 +396,7 @@ export interface SessionData {
 
 /**
  * Only the leading, version-stable portion of the session packet is read. Assist flags
- * live much deeper in the struct at offsets that have moved between titles, so APEXLAB
+ * live much deeper in the struct at offsets that have moved between titles, so ROVIK
  * takes traction control and ABS from the car status packet instead, where they have
  * been stable since F1 23.
  */
@@ -498,7 +498,7 @@ export function parseParticipants(
 
 export interface EventData {
   code: string;
-  /** Decoded detail for the events APEXLAB acts on; raw bytes are otherwise ignored. */
+  /** Decoded detail for the events ROVIK acts on; raw bytes are otherwise ignored. */
   penaltySec?: number;
   vehicleIdx?: number;
   lapTimeMs?: number;

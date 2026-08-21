@@ -1,4 +1,4 @@
-import { packLap, unpackLap, type LapTelemetry } from "@apexlab/telemetry-core";
+import { packLap, unpackLap, type LapTelemetry } from "@rovik/telemetry-core";
 
 /**
  * Lap transport between server and client.

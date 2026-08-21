@@ -1,4 +1,4 @@
-import { revokeDevice } from "@apexlab/db";
+import { revokeDevice } from "@rovik/db";
 import { NextResponse } from "next/server";
 
 import { getCurrentUser } from "@/lib/auth/session";

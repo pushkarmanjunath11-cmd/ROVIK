@@ -1,5 +1,5 @@
-import { formatLapTime } from "@apexlab/telemetry-core";
-import { DEMO_TRACK_IDS, getDemoLap, getDemoSession } from "@apexlab/sim";
+import { formatLapTime } from "@rovik/telemetry-core";
+import { DEMO_TRACK_IDS, getDemoLap, getDemoSession } from "@rovik/sim";
 import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
